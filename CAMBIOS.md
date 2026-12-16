@@ -84,6 +84,8 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 11. Añadido: tu puntuación y tu rango, lo primero de Progreso. El rango es la medalla de puntos que toca con la puntuación de hoy (Aspirante por debajo de 25), con tu puesto en la comunidad, una barra hasta el siguiente rango y el desglose.
 12. Encargos de imagen de las 9 medallas en IMAGENES.md, apartado 9.
 
+13. Quitado: los puntos que sumaban por sesión. Queda una sola puntuación, la de 0 a 100: sale en la tarjeta de la semana y al cerrar un entreno.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

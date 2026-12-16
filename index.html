@@ -892,7 +892,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "16 de diciembre de 2026, 20:00";
+var VERSION = "16 de diciembre de 2026, 20:30";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -2687,7 +2687,7 @@ function vCal(){
         '<span class="rachapill esc' + ((state.escudos || 0) > 0 ? " on" : "") + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>' +
         (state.escudos || 0) + (state.escudos === 1 ? " escudo" : " escudos") + '</span>' +
-        '<span class="rachapill pts">' + (state.puntos || 0) + ' puntos</span>' +
+        '<span class="rachapill pts">' + puntuacion().puntos + ' de 100</span>' +
       '</div></div></div></div>';
 
   h += '<div class="sect"><div class="kpis">' +
@@ -3313,7 +3313,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
     '<div class="kpis">' +
       '<div class="kpi"><b>' + r + '</b><small>semanas seguidas</small></div>' +
       '<div class="kpi"><b>' + tot + '</b><small>sesiones</small></div>' +
-      '<div class="kpi"><b>' + (state.puntos || 0) + '</b><small>puntos</small></div>' +
+      '<div class="kpi"><b>' + puntuacion().puntos + '</b><small>de 100</small></div>' +
     '</div>' +
     (extra.salvada ? '<div class="avisofel">Has gastado un escudo para salvar la semana pasada. ' +
       'Te ' + (state.escudos === 1 ? "queda 1" : "quedan " + state.escudos) + '.</div>' : '') +
@@ -3325,7 +3325,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
         return l ? '<span class="logropill">' + logroImg(l.id) + esc(l.n) + '</span>' : "";
       }).join("") + '</div>' : "") +
     (nApuntes ? '<p class="expl" style="margin:0 0 14px">' + nApuntes +
-      ' series apuntadas, ' + (10 + nApuntes + (extra.meta ? 25 : 0)) + ' puntos.</p>' : '') +
+      ' series apuntadas.</p>' : '') +
     sigHTML() +
     '<button class="btn primary" id="fel-ok">Guardar y seguir</button></div>';
   document.body.appendChild(el);
@@ -5303,7 +5303,8 @@ document.addEventListener("click", function(ev){
     if(state.hechas.length > 300) state.hechas = state.hechas.slice(-300);
 
     var cierraMeta = !cumpliaAntes && cumplida(kSem);
-    state.puntos = (state.puntos || 0) + 10 + nAp + (cierraMeta ? 25 : 0);
+    /* 16 dic 2026 (Marcos): fuera los puntos que sumaban por sesión; queda solo
+       la puntuación de 0 a 100 de la comunidad (puntuacion) */
     var escudo = cierraMeta ? ganaEscudo() : false;
     var sig = avanzar(p2), cerroFase = sig.f !== p2.f;
     var eraFuerza = f2.tipo === "fuerza";
