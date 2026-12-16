@@ -542,7 +542,16 @@
   .com-pos{width:26px; text-align:center; font-weight:800; color:var(--ink-2)}
   .com-n{font-weight:800; font-size:17px}
   .com-tu{background:var(--accent-soft); border-radius:12px; padding-left:6px; padding-right:8px}
-  .com-li{width:34px; height:34px; margin:0}
+  .com-li{width:34px; height:34px; margin:0; filter:none}
+  .med .med-f{fill:var(--mf)}
+  .med .med-r{fill:none; stroke:var(--mb); stroke-width:2}
+  .med .med-l{fill:none; stroke:var(--mb); stroke-width:2.4; stroke-linecap:round; opacity:.8}
+  .med .med-t{fill:var(--mb); font-size:22px; font-weight:800; font-family:inherit}
+  .med .med-tl{font-size:17px}
+  .med-bronce{--mf:#C58B5A; --mb:#5A3415}
+  .med-plata{--mf:#C9CDD2; --mb:#3B4148}
+  .med-oro{--mf:#D9B44A; --mb:#5C4508}
+  .med-azul{--mf:#1D5B82; --mb:#E6EEF4}
   .rm input{width:86px; padding:10px 9px; border-radius:11px; border:1px solid var(--line-2);
             background:var(--surface-2); font-size:17px; font-weight:700; text-align:right}
   .rm .u{font-size:13.5px; color:var(--ink-3); width:16px}
@@ -876,7 +885,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "16 de diciembre de 2026, 18:30";
+var VERSION = "16 de diciembre de 2026, 19:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -2712,7 +2721,7 @@ function vCal(){
   LOGROS.forEach(function(l){
     var f = (state.logros || {})[l.id];
     h += '<div class="logro' + (f ? " on" : "") + '">' +
-      '<img class="logro-img" src="img/logros/' + l.id + '.webp" alt="" loading="lazy">' +
+      logroImg(l.id) +
       '<div class="logro-n">' + esc(l.n) + '</div>' +
       '<div class="logro-d">' + (f ? "conseguido el " + esc(f) : esc(l.d)) + '</div></div>';
   });
@@ -2969,8 +2978,34 @@ var LOGROS = [
   {id:"f_c5", n:"Zona pesada",        d:"Estrenar el ciclo 5, al 80 %"},
   {id:"f_c6", n:"Pausa dramática",    d:"Estrenar el ciclo 6: rest pause y drop"},
   {id:"f_f",  n:"Modo Hulk",          d:"Estrenar el bloque de fuerza"},
-  {id:"f_fin",n:"Hércules",           d:"Estrenar el cierre, con el pico de fuerza"}
+  {id:"f_fin",n:"Hércules",           d:"Estrenar el cierre, con el pico de fuerza"},
+  /* medallas de la puntuación de la comunidad (16 dic 2026): se miran al
+     cerrar cada sesión. No llevan foto: se dibujan con su número (ver medallaSVG). */
+  {id:"p25",  n:"Efebo",              d:"Llegar a 25 puntos",  med:{t:"25", c:"bronce"}},
+  {id:"p40",  n:"Hoplita",            d:"Llegar a 40 puntos",  med:{t:"40", c:"bronce"}},
+  {id:"p55",  n:"Atleta de Olimpia",  d:"Llegar a 55 puntos",  med:{t:"55", c:"plata"}},
+  {id:"p70",  n:"Espartano",          d:"Llegar a 70 puntos",  med:{t:"70", c:"plata"}},
+  {id:"p85",  n:"Campeón olímpico",   d:"Llegar a 85 puntos",  med:{t:"85", c:"oro"}},
+  {id:"p95",  n:"Semidiós",           d:"Llegar a 95 puntos",  med:{t:"95", c:"oro"}},
+  {id:"c100", n:"Como un reloj",      d:"Constancia de 100: todos los entrenos de 8 semanas y 12 de racha", med:{t:"C", c:"azul"}},
+  {id:"f75",  n:"Fuerza de titán",    d:"Fuerza de 75: tus seis básicos suman 9 veces tu peso", med:{t:"F", c:"azul"}},
+  {id:"sube10",n:"Remontada",         d:"Subir 10 puntos en 30 días", med:{t:"+10", c:"azul"}}
 ];
+/* imagen de un logro: la foto de img/logros o, en las medallas de puntuación,
+   una moneda dibujada con su número */
+function medallaSVG(m, cls){
+  return '<svg class="' + cls + ' med med-' + m.c + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+    '<circle cx="32" cy="32" r="31" class="med-f"/>' +
+    '<circle cx="32" cy="32" r="25" class="med-r"/>' +
+    '<path d="M14 40c2 6 7 11 13 13M50 40c-2 6-7 11-13 13M12 30c0-6 3-12 8-16M52 30c0-6-3-12-8-16" class="med-l"/>' +
+    '<text x="32" y="' + (m.t.length > 2 ? 37 : 39) + '" text-anchor="middle" class="med-t' + (m.t.length > 2 ? ' med-tl' : '') + '">' + esc(m.t) + '</text></svg>';
+}
+function logroImg(id, cls){
+  var l = LOGROS.filter(function(x){ return x.id === id; })[0];
+  cls = cls || "logro-img";
+  if(l && l.med) return medallaSVG(l.med, cls);
+  return '<img class="' + cls + '" src="img/logros/' + esc(id) + '.webp" alt="" loading="lazy">';
+}
 function daLogro(id){
   state.logros = state.logros || {};
   if(state.logros[id]) return false;
@@ -2991,6 +3026,22 @@ function revisaLogros(cerroFase, eraFuerza, fId){
   mira(cerroFase, "ciclo");
   mira(cerroFase && eraFuerza, "pico");
   mira(!!fId, "f_" + fId);
+  if(!state.ejemplo){
+    var pu = puntuacion(), hoyI = iso();
+    [25, 40, 55, 70, 85, 95].forEach(function(n){ mira(pu.puntos >= n, "p" + n); });
+    mira(pu.constancia >= 100, "c100");
+    mira(pu.fuerza >= 75, "f75");
+    /* histórico de la puntuación, un dato por día, para la remontada */
+    var hi = state.comHist = state.comHist || {}, lim = new Date();
+    hi[hoyI] = pu.puntos;
+    lim.setDate(lim.getDate() - 30);
+    var desde = iso(lim), minimo = pu.puntos;
+    Object.keys(hi).forEach(function(d){
+      if(d < iso(new Date(Date.now() - 120 * 864e5))) delete hi[d];
+      else if(d >= desde && hi[d] < minimo) minimo = hi[d];
+    });
+    mira(pu.puntos - minimo >= 10, "sube10");
+  }
   return nuevos;
 }
 
@@ -3182,7 +3233,7 @@ function vComunidad(){
       h += '<details class="fold" style="margin-top:12px"><summary>Muro de logros</summary><div class="in">';
       comDatos.muro.forEach(function(m){
         var fe = new Date(m.fecha).toLocaleDateString("es-ES", {day:"2-digit", month:"short"});
-        h += '<div class="rm"><img class="logro-img com-li" src="img/logros/' + esc(m.logro) + '.webp" alt="" loading="lazy">' +
+        h += '<div class="rm">' + logroImg(m.logro, "logro-img com-li") +
           '<div class="rm-n">' + (m.yo ? 'Tú' : esc(m.alias || "")) + '<small>' + esc(nombreLogro(m.logro)) + '</small></div>' +
           '<div class="mono" style="color:var(--ink-2); font-size:13px">' + esc(fe) + '</div></div>';
       });
@@ -3226,7 +3277,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
     ((extra.logros || []).length ? '<div class="logrosfel">' +
       extra.logros.map(function(id){
         var l = LOGROS.filter(function(x){ return x.id === id; })[0];
-        return l ? '<span class="logropill"><img class="logro-img" src="img/logros/' + l.id + '.webp" alt="">' + esc(l.n) + '</span>' : "";
+        return l ? '<span class="logropill">' + logroImg(l.id) + esc(l.n) + '</span>' : "";
       }).join("") + '</div>' : "") +
     (nApuntes ? '<p class="expl" style="margin:0 0 14px">' + nApuntes +
       ' series apuntadas, ' + (10 + nApuntes + (extra.meta ? 25 : 0)) + ' puntos.</p>' : '') +

@@ -78,6 +78,9 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 7. Añadido: tu peso, en Progreso. Apuntas el de hoy y ves la gráfica de evolución, con la diferencia desde el principio y en el último mes. Se guarda en tu cuenta (tabla peso_corporal, la de Comida) y actualiza el peso corporal de la app.
 8. Datos de Marcos corregidos a mano (16 dic): remo 7 oct serie 3, 700 a 70 kg; sentadilla 15 oct serie 1, 10 a 102 kg; peso muerto 2 dic serie 2, 400 a 4 reps; peso muerto 9 dic serie 1, 20 a 2 reps; borrada la marca de remo de 762,5 del 10 oct (salía del dedazo de 700). Maximales: peso muerto 110, press militar 52,5.
 
+9. Añadido: 9 medallas de la puntuación, entre los logros. Por puntos: Efebo (25) y Hoplita (40) de bronce, Atleta de Olimpia (55) y Espartano (70) de plata, Campeón olímpico (85) y Semidiós (95) de oro. Además: Como un reloj (constancia 100), Fuerza de titán (fuerza 75, los seis básicos suman 9 veces tu peso) y Remontada (subir 10 puntos en 30 días). Se miran al cerrar cada sesión y, si compartes, salen en el muro. Se dibujan como monedas con su número; no llevan foto.
+10. Arreglado: las imágenes del muro de logros salían en gris.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.
