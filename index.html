@@ -531,6 +531,18 @@
   .rm + .rm{border-top:1px solid var(--line)}
   .rm-n{flex:1 1 auto; font-weight:700; font-size:16px; min-width:0}
   .rm-n small{display:block; font-weight:500; font-size:13px; color:var(--ink-3)}
+  .pgraf{display:block; width:100%; height:auto; margin-top:12px; color:var(--accent)}
+  .pgraf text{font-size:11px; fill:var(--ink-3); font-family:inherit}
+  .pgraf .pg-l{stroke:var(--line); stroke-width:1}
+  .com-yo{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .com-pts{font-size:40px; font-weight:800; line-height:1}
+  .com-pts small{font-size:13px; font-weight:600; color:var(--ink-2); margin-left:4px}
+  .com-comp{display:flex; align-items:center; gap:10px; margin-top:12px; font-weight:700}
+  .com-comp input{width:22px; height:22px; accent-color:var(--accent)}
+  .com-pos{width:26px; text-align:center; font-weight:800; color:var(--ink-2)}
+  .com-n{font-weight:800; font-size:17px}
+  .com-tu{background:var(--accent-soft); border-radius:12px; padding-left:6px; padding-right:8px}
+  .com-li{width:34px; height:34px; margin:0}
   .rm input{width:86px; padding:10px 9px; border-radius:11px; border:1px solid var(--line-2);
             background:var(--surface-2); font-size:17px; font-weight:700; text-align:right}
   .rm .u{font-size:13.5px; color:var(--ink-3); width:16px}
@@ -864,7 +876,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "16 de diciembre de 2026, 16:00";
+var VERSION = "16 de diciembre de 2026, 18:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1181,6 +1193,7 @@ function guardaNube(){
     actualizado: new Date().toISOString()
   }).then(function(r){
     if(r.error) avisoCuenta("No se ha podido guardar en tu cuenta. " + r.error.message);
+    else subeComunidad();
   })["catch"](function(){});
 }
 function avisoCuenta(t){
@@ -1236,6 +1249,7 @@ function merge(base, o){
   out.alt = Object.assign({}, base.alt, o.alt || {});
   out.salvadas = Object.assign({}, base.salvadas, o.salvadas || {});
   out.logros = Object.assign({}, base.logros, o.logros || {});
+  out.com = Object.assign({}, base.com, o.com || {});
   if(!o.dias && o.meta > 0) out.dias = [1,3,5].slice(0, o.meta);   /* estados viejos */
   return out;
 }
@@ -1480,6 +1494,30 @@ function loopHTML(e, texto){
    teórico se le restaba el peso corporal y salía solo el lastre: un teórico
    ridículo al lado de tu marca. Ahora sale el total, y cuentan también las
    series sin lastre. Además devuelve de qué serie sale, para poder comprobarlo. */
+/* 16 dic 2026 (Marcos): el teórico no se queda con la mejor serie a secas.
+   De cada serie sale un maximal estimado; se descartan las que se alejan más
+   de un 12 % de la mediana (un dedazo, un peso mal puesto, un día raro) y de
+   las que quedan se coge la mejor. Con menos de tres series no hay mediana
+   fiable y se usan todas. */
+var ATIPICO = 0.12;
+function estSerie(x){
+  var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
+  return {x:x, est:total * mrFactor((+x.reps || +x.obj || 0) + (+x.rir), 1)};
+}
+function sinAtipicos(l){
+  l = l.filter(function(o){ return o.est > 0; });
+  if(l.length < 3) return l;
+  var v = l.map(function(o){ return o.est; }).sort(function(a, b){ return a - b; });
+  var m = Math.floor(v.length / 2), med = v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  var ok = l.filter(function(o){ return Math.abs(o.est - med) <= med * ATIPICO; });
+  return ok.length ? ok : l;
+}
+function serieValida(x, k){
+  var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
+  return x.rm === k && x.tec && x.tec !== "C" &&
+         x.rir !== "" && x.rir != null && +x.rir <= 4 && total > 0 &&
+         (+x.reps || +x.obj || 0) <= 15;
+}
 function rmTeorico(k){
   var rs = (state.registros || []).filter(function(x){
     var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
@@ -1495,10 +1533,8 @@ function rmTeorico(k){
   var del = rs.filter(function(x){ return x.f === ciclo; });
   if(!del.length) return null;
   var mejor = 0, de = null;
-  del.forEach(function(x){
-    var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
-    var est = total * mrFactor((+x.reps || +x.obj || 0) + (+x.rir), 1);
-    if(est > mejor){ mejor = est; de = x; }
+  sinAtipicos(del.map(estSerie)).forEach(function(o){
+    if(o.est > mejor){ mejor = o.est; de = o.x; }
   });
   if(!(mejor > 0)) return null;
   return {kg:redondea(mejor), n:del.length, fn:del[0].fn, d:del[del.length - 1].d,
@@ -2306,6 +2342,9 @@ function vProgreso(){
     }).join("") + '</div>' +
     '<p class="expl" style="margin:0">Después: ' + esc(sig.n.toLowerCase()) + ', ' + esc(sig.nota) + '.</p></div></div>';
   h += vCal();
+  h += vPeso();
+  h += vComunidad();
+  cargaComunidad();
   h += '<div class="sect"><details class="fold cardf"><summary>Los ' + FASES.length + ' bloques del plan</summary>' +
     '<div class="in">' + vPlan() + '</div></details></div>';
   view.innerHTML = h;
@@ -2700,6 +2739,8 @@ function vCal(){
    La jerga se queda, que es la del gimnasio y la que usa tu entrenador,
    pero cada palabra lleva una i al lado que la explica en dos frases. */
 var GLOSARIO = {
+  puntos:    {t:"Puntuación de la comunidad",
+              d:"De 0 a 100, mitad fuerza y mitad constancia. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha. Si no compartes, sales como Anónimo y solo se ve tu puntuación."},
   maximal:   {t:"Maximal, o 1RM",
               d:"El peso máximo que levantas una sola vez, bien hecho. De ese número salen todos los pesos del plan."},
   recamara:  {t:"Recámara, o RIR",
@@ -2951,6 +2992,203 @@ function revisaLogros(cerroFase, eraFuerza, fId){
   mira(cerroFase && eraFuerza, "pico");
   mira(!!fId, "f_" + fId);
   return nuevos;
+}
+
+/* ============================ COMUNIDAD ============================
+   16 dic 2026 (Marcos). Todos los usuarios aprobados salen en la clasificación
+   con su puntuación. Quien no comparte sale como «Anónimo» y solo se ve su
+   puntuación; quien comparte sale con su alias, su desglose y sus logros, que
+   se publican en el muro en el momento en que los consigue. Tablas y permisos
+   en comunidad.sql.
+   Puntuación de 0 a 100, mitad fuerza y mitad constancia:
+   - Fuerza: la suma de los maximales teóricos de los seis básicos, sacados de
+     las series de los últimos 90 días sin los atípicos, dividida entre el peso
+     corporal. Una suma de 12 veces tu peso son 100 puntos. Solo cuentan las
+     series apuntadas: el maximal que escribes a mano no puntúa.
+   - Constancia: el 70 % son los entrenos hechos en las últimas 8 semanas
+     frente a los que tocaban, y el 30 % la racha (12 semanas son el máximo). */
+var COM_TOPE = 12, COM_DIAS = 90, COM_SEM = 8, COM_RACHA = 12;
+function rmMeses(k){
+  var lim = new Date(); lim.setDate(lim.getDate() - COM_DIAS);
+  var desde = iso(lim);
+  var l = (state.registros || []).filter(function(x){ return x.d >= desde && serieValida(x, k); });
+  var mejor = 0;
+  sinAtipicos(l.map(estSerie)).forEach(function(o){ if(o.est > mejor) mejor = o.est; });
+  return mejor > 0 ? redondea(mejor) : 0;
+}
+function puntuacion(){
+  var suma = 0, n = 0;
+  LIFTS.forEach(function(l){ var v = rmMeses(l.k); if(v){ suma += v; n++; } });
+  var fuerza = Math.min(100, Math.round(suma / pesoCorp() / COM_TOPE * 100));
+  var m = porDia(), lim = new Date(), hechas = 0;
+  lim.setDate(lim.getDate() - COM_SEM * 7);
+  var desde = iso(lim);
+  Object.keys(m).forEach(function(d){ if(d >= desde) hechas += m[d].length; });
+  var r = racha();
+  var constancia = Math.round((Math.min(1, hechas / (meta() * COM_SEM)) * 0.7 +
+                               Math.min(1, r / COM_RACHA) * 0.3) * 100);
+  return {puntos:Math.round((fuerza + constancia) / 2), fuerza:fuerza, constancia:constancia,
+          suma:suma, n:n, hechas:hechas, racha:r};
+}
+function comPublico(){ var c = state.com || {}; return !!(c.publico && c.alias); }
+var comEnviado = "", comDatos = null, comPide = 0;
+function subeComunidad(){
+  if(!nube || !sesionNube || !aprobado() || state.ejemplo) return Promise.resolve();
+  var c = state.com || {}, pu = puntuacion();
+  var fila = {user_id:sesionNube.user.id, alias:c.alias || null, publico:comPublico(),
+              puntos:pu.puntos, fuerza:pu.fuerza, constancia:pu.constancia};
+  var k = JSON.stringify(fila);
+  if(k === comEnviado) return Promise.resolve();
+  fila.actualizado = new Date().toISOString();
+  return nube.from("comunidad").upsert(fila).then(function(r){ if(!r.error) comEnviado = k; })
+    ["catch"](function(){});
+}
+function publicaLogros(ids){
+  if(!ids || !ids.length || !comPublico() || !nube || !sesionNube || !aprobado()) return;
+  var u = sesionNube.user.id;
+  subeComunidad().then(function(){
+    return nube.from("comunidad_logros").upsert(ids.map(function(id){ return {user_id:u, logro:id}; }),
+      {onConflict:"user_id,logro", ignoreDuplicates:true});
+  })["catch"](function(){});
+}
+function cargaComunidad(forzar){
+  if(!nube || !sesionNube || !aprobado()) return;
+  if(!forzar && Date.now() - comPide < 30000) return;
+  comPide = Date.now();
+  subeComunidad().then(function(){
+    return Promise.all([nube.rpc("ranking"), nube.rpc("muro")]);
+  }).then(function(r){
+    comDatos = {rank:r[0].data || [], muro:r[1].data || [], err:r[0].error ? r[0].error.message : null};
+    if(tab === "prog") render();
+  })["catch"](function(){});
+}
+function nombreLogro(id){
+  var l = LOGROS.filter(function(x){ return x.id === id; })[0];
+  return l ? l.n : id;
+}
+/* ============================ PESO CORPORAL ============================
+   16 dic 2026 (Marcos): apuntar el peso y ver cómo evoluciona, en Progreso.
+   Se guarda en tu estado (state.pesoLog, vale sin cuenta) y, con cuenta, en la
+   tabla peso_corporal, la misma que usa Comida y donde entran WHOOP y Apple.
+   La gráfica junta las dos fuentes; si un día hay dos, manda la de la nube. */
+var pesoNube = null, pesoPide = 0;
+function cargaPesos(forzar){
+  if(!nube || !sesionNube || !aprobado()) return;
+  if(!forzar && Date.now() - pesoPide < 60000) return;
+  pesoPide = Date.now();
+  nube.from("peso_corporal").select("fecha,kg").order("fecha", {ascending:true}).limit(1000)
+    .then(function(r){ if(!r.error){ pesoNube = r.data || []; if(tab === "prog") render(); } })["catch"](function(){});
+}
+function serieDePeso(){
+  var m = {};
+  (state.pesoLog || []).forEach(function(x){ m[x.f] = +x.kg; });
+  (pesoNube || []).forEach(function(x){ m[x.fecha] = +x.kg; });
+  return Object.keys(m).sort().map(function(f){ return {f:f, kg:m[f]}; });
+}
+function apuntaPeso(kg){
+  var f = iso();
+  state.pesoLog = (state.pesoLog || []).filter(function(x){ return x.f !== f; });
+  state.pesoLog.push({f:f, kg:kg});
+  if(state.pesoLog.length > 800) state.pesoLog = state.pesoLog.slice(-800);
+  state.peso = kg;
+  if(pesoNube) pesoNube = pesoNube.filter(function(x){ return x.fecha !== f; }).concat([{fecha:f, kg:kg}]);
+  save();
+  if(nube && sesionNube && aprobado()){
+    nube.from("peso_corporal").upsert({user_id:sesionNube.user.id, fecha:f, kg:kg, fuente:"manual"}, {onConflict:"user_id,fecha"})
+      ["catch"](function(){});
+  }
+}
+function graficaPeso(v){
+  var W = 320, H = 150, L = 34, R = 10, T = 12, B = 24;
+  var t0 = deIso(v[0].f).getTime(), t1 = deIso(v[v.length - 1].f).getTime(), dt = (t1 - t0) || 1;
+  var ks = v.map(function(x){ return x.kg; });
+  var lo = Math.floor(Math.min.apply(null, ks) - 0.5), hi = Math.ceil(Math.max.apply(null, ks) + 0.5);
+  if(hi - lo < 2){ lo -= 1; hi += 1; }
+  function X(f){ return L + (deIso(f).getTime() - t0) / dt * (W - L - R); }
+  function Y(k){ return T + (hi - k) / (hi - lo) * (H - T - B); }
+  var d = v.map(function(x, i){ return (i ? "L" : "M") + X(x.f).toFixed(1) + " " + Y(x.kg).toFixed(1); }).join(" ");
+  var fe = function(f){ return deIso(f).toLocaleDateString("es-ES", {day:"numeric", month:"short"}); };
+  var u = v[v.length - 1];
+  return '<svg class="pgraf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Evolución del peso, de ' +
+      nf(v[0].kg) + ' a ' + nf(u.kg) + ' kilos">' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(hi) + '" y2="' + Y(hi) + '" class="pg-l"/>' +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(lo) + '" y2="' + Y(lo) + '" class="pg-l"/>' +
+    '<text x="' + (L - 6) + '" y="' + (Y(hi) + 4) + '" text-anchor="end">' + hi + '</text>' +
+    '<text x="' + (L - 6) + '" y="' + (Y(lo) + 4) + '" text-anchor="end">' + lo + '</text>' +
+    '<text x="' + L + '" y="' + (H - 6) + '">' + fe(v[0].f) + '</text>' +
+    '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + fe(u.f) + '</text>' +
+    '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    (v.length <= 60 ? v.map(function(x){ return '<circle cx="' + X(x.f).toFixed(1) + '" cy="' + Y(x.kg).toFixed(1) + '" r="2.4" fill="currentColor"/>'; }).join("") : '') +
+    '<circle cx="' + X(u.f).toFixed(1) + '" cy="' + Y(u.kg).toFixed(1) + '" r="4.5" fill="currentColor"/></svg>';
+}
+function vPeso(){
+  cargaPesos();
+  var v = serieDePeso(), u = v.length ? v[v.length - 1] : null, hoyF = iso();
+  var h = '<div class="sect"><div class="eyebrow">Tu peso</div><div class="card">' +
+    '<div class="wfield" style="margin-top:0"><label for="p-peso">Peso de hoy</label><input id="p-peso" inputmode="decimal" placeholder="' +
+    nf(u ? u.kg : pesoCorp()) + '" value="' + (u && u.f === hoyF ? nf(u.kg) : "") + '"><span>kg</span></div>';
+  if(v.length >= 2){
+    var mes = new Date(); mes.setDate(mes.getDate() - 30);
+    var desde = iso(mes), ant = null;
+    v.forEach(function(x){ if(x.f <= desde) ant = x; });
+    var dif = function(a){ var d = Math.round((u.kg - a.kg) * 10) / 10; return (d > 0 ? "+" : "") + nf(d) + " kg"; };
+    h += '<div class="chips" style="margin-top:12px"><span class="chip">Desde el principio ' + dif(v[0]) + '</span>' +
+      (ant ? '<span class="chip">Último mes ' + dif(ant) + '</span>' : '') + '</div>' +
+      graficaPeso(v.length > 365 ? v.slice(-365) : v);
+  }else{
+    h += '<p class="note" style="margin:10px 0 0">Apunta tu peso cada pocos días, a la misma hora y en ayunas, y aquí verás cómo cambia.</p>';
+  }
+  return h + '</div></div>';
+}
+
+function vComunidad(){
+  var h = '<div class="sect"><div class="eyebrow">Comunidad' + info("puntos") + '</div><div class="card">';
+  if(!sesionNube){
+    return h + '<p class="note" style="margin:0">Entra en tu cuenta, en Ajustes, para salir en la clasificación.</p></div></div>';
+  }
+  var pu = puntuacion(), c = state.com || {};
+  h += '<div class="com-yo"><div class="com-pts">' + pu.puntos + '<small>de 100</small></div>' +
+    '<div class="chips"><span class="chip">Fuerza ' + pu.fuerza + '</span><span class="chip">Constancia ' + pu.constancia + '</span></div></div>' +
+    '<p class="expl">' + (pu.n ? 'Fuerza: tus teóricos de ' + pu.n + ' básico' + (pu.n > 1 ? 's' : '') + ' suman ' + nf(redondea(pu.suma)) +
+      ' kg, ' + nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + ' veces tu peso. '
+      : 'Fuerza: todavía no hay series apuntadas en los últimos 90 días. ') +
+    'Constancia: ' + pu.hechas + ' de ' + (meta() * COM_SEM) + ' entrenos en 8 semanas y ' + pu.racha +
+    ' semana' + (pu.racha === 1 ? '' : 's') + ' de racha.</p>';
+  h += '<label class="com-comp"><input type="checkbox" data-comp="1"' + (c.publico ? ' checked' : '') + '>' +
+    '<span>Compartir con la comunidad</span></label>' +
+    '<div class="wfield"><label for="com-alias">Tu alias</label><input id="com-alias" data-alias="1" maxlength="24" value="' +
+    esc(c.alias || "") + '" placeholder="cómo te verán"></div>' +
+    '<p class="note" style="margin:8px 0 0">' + (comPublico()
+      ? 'Los demás ven tu alias, tu puntuación, su desglose y los logros que consigas desde hoy.'
+      : (c.publico ? 'Pon un alias para empezar a compartir. ' : '') + 'Sin compartir sales como Anónimo y solo se ve tu puntuación.') + '</p>';
+  if(!aprobado()){
+    h += '<p class="note">Cuando te aprueben la cuenta, saldrás en la clasificación.</p>';
+  }else if(!comDatos){
+    h += '<p class="note">Cargando la clasificación…</p>';
+  }else if(comDatos.err){
+    h += '<p class="note">La clasificación todavía no está lista.</p>';
+  }else{
+    var rk = comDatos.rank, top = rk.slice(0, 10), yo = rk.filter(function(x){ return x.yo; })[0];
+    if(yo && top.indexOf(yo) < 0) top.push(yo);
+    h += '<div class="eyebrow" style="margin:16px 0 4px">Clasificación, ' + rk.length + ' persona' + (rk.length === 1 ? '' : 's') + '</div>';
+    top.forEach(function(x){
+      h += '<div class="rm' + (x.yo ? ' com-tu' : '') + '"><div class="com-pos mono">' + x.pos + '</div>' +
+        '<div class="rm-n">' + (x.yo ? 'Tú' + (x.publico && x.alias ? ', ' + esc(x.alias) : '') : (x.publico ? esc(x.alias || "") : 'Anónimo')) +
+        ((x.publico || x.yo) && x.fuerza != null ? '<small>Fuerza ' + x.fuerza + ', constancia ' + x.constancia + '</small>' : '') +
+        '</div><div class="mono com-n">' + x.puntos + '</div></div>';
+    });
+    if(comDatos.muro.length){
+      h += '<details class="fold" style="margin-top:12px"><summary>Muro de logros</summary><div class="in">';
+      comDatos.muro.forEach(function(m){
+        var fe = new Date(m.fecha).toLocaleDateString("es-ES", {day:"2-digit", month:"short"});
+        h += '<div class="rm"><img class="logro-img com-li" src="img/logros/' + esc(m.logro) + '.webp" alt="" loading="lazy">' +
+          '<div class="rm-n">' + (m.yo ? 'Tú' : esc(m.alias || "")) + '<small>' + esc(nombreLogro(m.logro)) + '</small></div>' +
+          '<div class="mono" style="color:var(--ink-2); font-size:13px">' + esc(fe) + '</div></div>';
+      });
+      h += '</div></details>';
+    }
+  }
+  return h + '</div></div>';
 }
 
 /* ---------- felicitación al cerrar ---------- */
@@ -4974,6 +5212,7 @@ document.addEventListener("click", function(ev){
     var eraFuerza = f2.tipo === "fuerza";
     if(cerroFase && !state.ejemplo) fotoDelCiclo(f2, "cierre de ciclo");
     var nuevos = revisaLogros(cerroFase, eraFuerza, f2.id);
+    publicaLogros(nuevos);
     state.pos = sig;
     sesion = {}; saveSesion(); save(); stopTimer(); render();
     felicita(f2, L2, nAp, cerroFase, {meta:cierraMeta, escudo:escudo, salvada:salvada, logros:nuevos});
@@ -5172,6 +5411,23 @@ document.addEventListener("change", function(ev){
     var v = parseFloat(String(ev.target.value).replace(",", "."));
     if(v > 0 && registra(ev.target.dataset.rm, v, "marca")){ save(); render(); }
     return;
+  }
+  if(ev.target.id === "p-peso"){
+    var pk = parseFloat(String(ev.target.value).replace(",", "."));
+    if(pk >= 25 && pk <= 300){ apuntaPeso(Math.round(pk * 10) / 10); render(); }
+    return;
+  }
+  if(ev.target.dataset && (ev.target.dataset.comp || ev.target.dataset.alias)){
+    state.com = state.com || {};
+    if(ev.target.dataset.comp) state.com.publico = ev.target.checked;
+    else{
+      var al = String(ev.target.value || "").replace(/\s+/g, " ").trim().slice(0, 24);
+      state.com.alias = al.length >= 2 ? al : "";
+    }
+    if(state.com.publico && !state.com.alias){
+      var ia = document.getElementById("com-alias"); if(ia) ia.focus();
+    }
+    save(); cargaComunidad(true); render(); return;
   }
   if(ev.target.id === "selF"){ state.pos.f = +ev.target.value; state.pos.s = 0; state.pos.e = 0; save(); render(); }
   if(ev.target.id === "selS"){ state.pos.s = +ev.target.value; state.pos.e = 0; save(); render(); }

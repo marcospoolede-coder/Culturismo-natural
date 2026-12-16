@@ -73,6 +73,10 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 2. Arreglado: el pitido del descanso no sonaba si salías de la app a mitad de descanso y volvías. Ahora el audio no se duerme con un descanso en marcha y cualquier toque lo despierta. El pitido es más fuerte y algo más largo.
 3. Añadido: descanso real entre series. Va desde que cierras una serie hasta que paras el cronómetro o, si no lo paras, hasta que cierras la siguiente. Sale en cada serie, en el resumen del ejercicio, en el registro de los básicos y en el CSV (columna descanso_seg).
 4. Arreglado: el teórico ignora las series de más de 15 repeticiones. Un dedazo (400 en vez de 4) lo disparaba.
+5. Cambiado: el teórico descarta las series atípicas. De cada serie sale un maximal estimado; las que se alejan más de un 12 % de la mediana no cuentan, y de las que quedan se coge la mejor.
+6. Añadido: comunidad, en Progreso. Puntuación de 0 a 100 (mitad fuerza: teóricos de los seis básicos de los últimos 90 días entre el peso corporal; mitad constancia: entrenos de las últimas 8 semanas y racha). Clasificación con todos los usuarios aprobados; quien no comparte sale como Anónimo con solo su puntuación. Quien comparte, con alias, desglose y los logros que consigue desde entonces, en un muro. Tablas en `comunidad.sql`, que hay que ejecutar en Supabase.
+7. Añadido: tu peso, en Progreso. Apuntas el de hoy y ves la gráfica de evolución, con la diferencia desde el principio y en el último mes. Se guarda en tu cuenta (tabla peso_corporal, la de Comida) y actualiza el peso corporal de la app.
+8. Datos de Marcos corregidos a mano (16 dic): remo 7 oct serie 3, 700 a 70 kg; sentadilla 15 oct serie 1, 10 a 102 kg; peso muerto 2 dic serie 2, 400 a 4 reps; peso muerto 9 dic serie 1, 20 a 2 reps; borrada la marca de remo de 762,5 del 10 oct (salía del dedazo de 700). Maximales: peso muerto 110, press militar 52,5.
 
 ## Pendiente
 
