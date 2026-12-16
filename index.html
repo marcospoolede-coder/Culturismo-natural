@@ -291,6 +291,7 @@
   .set:active{transform:scale(.96)}
   .set b{font-size:19px; font-weight:800; line-height:1.1}
   .set small{font-size:12.5px; color:var(--ink-2)}
+  .set small.dz{display:block; font-size:11px; font-weight:700}
   .set.on{background:var(--ok); border-color:var(--ok); color:var(--on-ok)}
   .set.on small{color:var(--on-ok); opacity:.85}
   .set.drop{border-style:dashed; border-color:var(--deload)}
@@ -543,6 +544,7 @@
   .rm-teo{display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right}
   .rm-teo b{font-size:17px; font-weight:800; color:var(--accent); line-height:1}
   .rm-teo small{font-size:12px; color:var(--ink-3); line-height:1.15}
+  .rm-teo .teo-de{display:block; font-size:11px; color:var(--ink-2); line-height:1.25; margin-top:2px}
   .usar-teo{background:var(--fill); color:#fff; border-radius:8px; padding:4px 9px; font-size:12.5px; font-weight:800}
   .rm-in{display:flex; align-items:center; gap:5px; justify-content:flex-end}
   .rm-in input{width:100%; min-width:0; padding:9px 9px; border-radius:11px; border:1px solid var(--line-2);
@@ -762,6 +764,13 @@
   .ncaja-h .mas{width:42px; height:42px; border-radius:13px; background:var(--fill); color:#fff; font-size:24px; font-weight:600;
                 line-height:1; display:grid; place-items:center; flex:none}
   .ncaja .nlist{margin-top:8px}
+  .ndef{display:flex; align-items:center; gap:10px; margin:8px 0 0; font-size:13.5px; color:var(--ink-2); line-height:1.35}
+  .ndef span{flex:1; min-width:0}
+  .ndef .btn{flex:none}
+  .ndef-t{display:inline-block; font-size:11px; font-weight:700; color:var(--accent); background:var(--accent-soft);
+          border-radius:6px; padding:1px 6px; vertical-align:1px}
+  .ndef-b{margin:12px 0 4px; padding-top:12px; border-top:1px solid var(--line)}
+  .ndef-b > .btn{width:100%}
   .ngas{display:flex; align-items:flex-end; gap:16px}
   .ngas-meta{display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:10px; font-size:13px; color:var(--ink-2)}
   .ngas-meta b{color:var(--ink)}
@@ -855,7 +864,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "15 de noviembre de 2026, 15:00";
+var VERSION = "16 de diciembre de 2026, 16:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1322,6 +1331,39 @@ function nombreEj(e){
 function esAlt(e){ return nombreEj(e) !== e.n; }
 function fotoDe(e){ return FOTOS[nombreEj(e)] || null; }
 
+/* ---- descanso real entre series (16 dic 2026) ----
+   Al cerrar cada serie se apunta la hora. El descanso de una serie va desde
+   que cerraste la anterior del mismo ejercicio hasta que paraste el cronómetro
+   o, si no lo paraste, hasta que cierras esta. En ese segundo caso la cifra
+   incluye lo que tardas en hacer la serie. */
+function marcaHora(i, j){
+  sesion.hora = sesion.hora || {};
+  var h = sesion.hora[i] = sesion.hora[i] || {};
+  if(!h[j]) h[j] = Date.now();
+  sesion.ultima = {i:i, j:j};
+}
+function quitaHora(i, j){
+  if(sesion.hora && sesion.hora[i]) delete sesion.hora[i][j];
+  if(sesion.paro && sesion.paro[i]) delete sesion.paro[i][j];
+}
+function marcaParo(){
+  var u = sesion.ultima;
+  if(!u) return;
+  sesion.paro = sesion.paro || {};
+  var pa = sesion.paro[u.i] = sesion.paro[u.i] || {};
+  if(!pa[u.j + 1]) pa[u.j + 1] = Date.now();
+  saveSesion();
+}
+function descansoReal(i, j){
+  if(j < 1) return null;
+  var h = (sesion.hora || {})[i] || {}, a = h[j - 1], b = h[j];
+  if(!a || !b) return null;
+  var pa = ((sesion.paro || {})[i] || {})[j];
+  var fin = (pa && pa > a && pa < b) ? pa : b;
+  var seg = Math.round((fin - a) / 1000);
+  return (seg > 0 && seg < 1800) ? seg : null;
+}
+
 /* lo que se apunta en un básico con lastre es el lastre, no el total */
 function teoDe(e, kg){ return e.bw ? Math.max(0, (kg || 0) - pesoCorp()) : kg; }
 
@@ -1337,7 +1379,7 @@ function guardaApuntes(p, f, L, lista){
       state.registros.push({
         d:d, f:f.id, fn:f.n, w:p.s + 1, r:L, ex:e.n, rm:e.rm || "", bw:e.bw ? 1 : 0, s:j + 1,
         obj:x.reps, reps:repsApuntadas(i, j, x.reps), teo:teo, kg:kgApuntado(i, j, teo),
-        rir:r.rir, tec:r.tec, rp2:r.rp2 || ""
+        rir:r.rir, tec:r.tec, rp2:r.rp2 || "", desc:descansoReal(i, j) || ""
       });
       n++;
     });
@@ -1433,24 +1475,34 @@ function loopHTML(e, texto){
     : '') + '<div class="loop-t">' + texto + '</div></div>';
 }
 
+/* 14 dic 2026: en dominadas el maximal que guardas es el total (tu peso más el
+   lastre), igual que el que usa el plan para calcular las cargas. Antes al
+   teórico se le restaba el peso corporal y salía solo el lastre: un teórico
+   ridículo al lado de tu marca. Ahora sale el total, y cuentan también las
+   series sin lastre. Además devuelve de qué serie sale, para poder comprobarlo. */
 function rmTeorico(k){
   var rs = (state.registros || []).filter(function(x){
+    var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
+    /* 16 dic 2026: una serie con más de 15 repeticiones no estima nada fiable,
+       y casi siempre es un dedazo (en peso muerto había «400» y «20» donde
+       eran 4 y 2): disparaban el teórico. */
     return x.rm === k && x.tec && x.tec !== "C" &&
-           x.rir !== "" && x.rir != null && +x.rir <= 4 && +x.kg > 0;
+           x.rir !== "" && x.rir != null && +x.rir <= 4 && total > 0 &&
+           (+x.reps || +x.obj || 0) <= 15;
   });
   if(!rs.length) return null;
   var ciclo = rs[rs.length - 1].f;
   var del = rs.filter(function(x){ return x.f === ciclo; });
   if(!del.length) return null;
-  var mejor = 0;
+  var mejor = 0, de = null;
   del.forEach(function(x){
-    var total = (+x.kg) + (x.bw ? pesoCorp() : 0);
+    var total = (+x.kg || 0) + (x.bw ? pesoCorp() : 0);
     var est = total * mrFactor((+x.reps || +x.obj || 0) + (+x.rir), 1);
-    if(x.bw) est -= pesoCorp();
-    if(est > mejor) mejor = est;
+    if(est > mejor){ mejor = est; de = x; }
   });
   if(!(mejor > 0)) return null;
-  return {kg:redondea(mejor), n:del.length, fn:del[0].fn, d:del[del.length - 1].d};
+  return {kg:redondea(mejor), n:del.length, fn:del[0].fn, d:del[del.length - 1].d,
+          de:{kg:(+de.kg || 0), bw:!!de.bw, reps:(+de.reps || +de.obj || 0), rir:+de.rir, d:de.d}};
 }
 
 /* guarda una foto del maximal con la fecha y el ciclo en el que estabas */
@@ -1968,7 +2020,9 @@ function vHoy(){
           '<button class="ck" type="button" data-ck="' + i + ',' + j + '" aria-label="' + (ok ? "Cambiar" : "Apuntar") +
           ' la serie ' + (j + 1) + '"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>';
         if(ok){
-          h += '<div class="sx"><span class="chip ok">Recámara ' + esc(String(r.rir)) + '</span><span class="chip ok">Técnica ' + esc(r.tec) + '</span></div>';
+          var dr = descansoReal(i, j);
+          h += '<div class="sx"><span class="chip ok">Recámara ' + esc(String(r.rir)) + '</span><span class="chip ok">Técnica ' + esc(r.tec) + '</span>' +
+            (dr ? '<span class="chip">Descanso ' + mmss(dr) + '</span>' : '') + '</div>';
         }
         h += '<p class="avisokg" data-avisokg="' + i + ',' + j + '" hidden></p></div>';
         if(f.rp && j === c.length - 1){
@@ -1994,7 +2048,9 @@ function vHoy(){
       c.forEach(function(x, j){
         h += '<button class="set' + (sets[j] ? " on" : "") + '" data-set="' + i + ',' + j + '">' +
           '<b>' + (x.kg ? nf(x.kg) : (manual ? nf(manual) : "libre")) + '</b>' +
-          '<small>' + x.reps + ' reps</small></button>';
+          '<small>' + x.reps + ' reps</small>' +
+          (sets[j] && descansoReal(i, j) ? '<small class="dz">descanso ' + mmss(descansoReal(i, j)) + '</small>' : '') +
+          '</button>';
       });
       var hayDrop = conDrop(f, e), pDrop = manual || c[0].kg, kDrop = pDrop ? kgDrop(pDrop) : 0;
       if(hayDrop){
@@ -2029,7 +2085,8 @@ function vHoy(){
       c.forEach(function(x, j){
         var r = apunte(i, j) || {}, tj = teoDe(e, x.kg);
         h += '<span class="pill">' + nf(kgApuntado(i, j, tj)) + ' x ' + repsApuntadas(i, j, x.reps) +
-          (r.rp2 ? " + " + esc(String(r.rp2)) : "") + ', ' + esc(r.tec || "") + '</span>';
+          (r.rp2 ? " + " + esc(String(r.rp2)) : "") + ', ' + esc(r.tec || "") +
+          (descansoReal(i, j) ? ', ' + mmss(descansoReal(i, j)) + ' de descanso' : '') + '</span>';
       });
       h += '</div>';
     }
@@ -2090,7 +2147,7 @@ function abreHoja(i, j){
       if(setHecho(e, i, j, teo, x.reps)) trasSerie(p, e, i, j);
       render(); return;
     }
-    if(ev.target.closest("[data-hquita]")){ r.rir = ""; r.tec = ""; saveSesion(); cierra(); render(); return; }
+    if(ev.target.closest("[data-hquita]")){ r.rir = ""; r.tec = ""; quitaHora(i, j); saveSesion(); cierra(); render(); return; }
     if(ev.target.closest("[data-hno]")) cierra();
   });
   pinta();
@@ -2357,7 +2414,9 @@ function vRM(){
           ? '<button class="usar-teo" data-teo="' + l.k + '" data-kg="' + t.kg + '" ' +
             'title="Usar ' + nf(t.kg) + ' kg como maximal de ' + esc(l.n) + '">' +
             (t.kg > act ? "+" : "") + nf(t.kg - act) + '</button>'
-          : '<small>coincide</small>')
+          : '<small>coincide</small>') +
+        '<small class="teo-de">de ' + (t.de.bw ? (t.de.kg ? "+" + nf(t.de.kg) + " kg" : "sin lastre") : nf(t.de.kg) + " kg") +
+        ' x ' + t.de.reps + ', sobraban ' + t.de.rir + '</small>'
       : '<small>aún no</small>') + '</div>';
     h += '<div class="cel' + sp + ' rm-in">' +
       '<input inputmode="decimal" data-rm="' + l.k + '" value="' +
@@ -3123,6 +3182,79 @@ function nEntrenoKcal(f){
   });
   return Math.round(t / 10) * 10;
 }
+/* ---- comida por defecto de cada cajita (19 nov 2026) ----
+   Marcas una comida como la de siempre de su cajita y desde ese día se apunta
+   sola en cuanto llega su hora, si la cajita está vacía. Si un día comes otra
+   cosa, la borras o la cambias y ese día no vuelve. Vive en state.nutri, así
+   que va a tu cuenta y vale en todos tus móviles. defHecho guarda qué días y
+   cajitas ya se repasaron, para no volver a ponerla si la has borrado. */
+var N_NOTA_DEF = "Lo de siempre, apuntado solo.";
+var N_DEF_DIAS = 14;   /* hacia atrás, como mucho, si llevas días sin abrir la app */
+function nDefs(){ state.nutri = state.nutri || {}; return state.nutri.defecto || (state.nutri.defecto = {}); }
+function nDefDe(k){ var d = ((state.nutri || {}).defecto || {})[k]; return d && d.kcal ? d : null; }
+function nEsDef(c, k){
+  var d = nDefDe(k || nMomDeHora(c.hora));
+  return !!(d && c.estado === "hecha" && (c.descripcion || "") === (d.descripcion || "") && c.kcal === d.kcal);
+}
+function nDefRepasado(f, k){ var a = (state.nutri || {}).defHecho || {}; return !!(a[f] && a[f][k]); }
+function nDefMarca(f, k){
+  state.nutri = state.nutri || {};
+  var a = state.nutri.defHecho || (state.nutri.defHecho = {}), lim = nDia(N_DEF_DIAS + 2);
+  (a[f] = a[f] || {})[k] = 1;
+  Object.keys(a).forEach(function(x){ if(x < lim) delete a[x]; });
+}
+function nDefFila(d, f, k){
+  return {user_id:sesionNube.user.id, fecha:f, hora:nMom(k).h, origen:d.origen || "manual", estado:"hecha",
+          descripcion:d.descripcion, items:d.items || [], kcal:d.kcal, prot:d.prot || 0, carb:d.carb || 0,
+          grasa:d.grasa || 0, confianza:d.confianza || null, nota:N_NOTA_DEF};
+}
+function nDefPon(c, k){
+  nDefs()[k] = {descripcion:c.descripcion || nNombre(c), items:c.items || [], kcal:c.kcal, prot:c.prot || 0,
+                carb:c.carb || 0, grasa:c.grasa || 0, confianza:c.confianza || null,
+                origen:c.origen === "foto" || c.origen === "texto" ? c.origen : "manual", desde:nHoy()};
+  /* la de hoy ya está apuntada: no hace falta que se ponga sola */
+  if(c.fecha === nHoy()) nDefMarca(nHoy(), k);
+  save();
+}
+function nDefQuita(k){ delete nDefs()[k]; save(); }
+function nSiguienteDia(f){ return fISO(new Date(new Date(f + "T12:00:00").getTime() + 864e5)); }
+/* apunta lo de siempre en las cajitas vacías cuya hora ya ha llegado */
+function nAplicaDefectos(){
+  if(nut.aplicando || nut.falta || !nube || !sesionNube || !aprobado()) return Promise.resolve();
+  var defs = (state.nutri || {}).defecto || {}, hoy = nHoy(), ahora = nHora(), filas = [], cambio = false;
+  Object.keys(defs).forEach(function(k){
+    var d = nDefDe(k); if(!d) return;
+    var f = d.desde && d.desde > nDia(N_DEF_DIAS) ? d.desde : nDia(N_DEF_DIAS);
+    for(; f <= hoy; f = nSiguienteDia(f)){
+      if(f === hoy && ahora < nMom(k).h) break;
+      if(nDefRepasado(f, k)) continue;
+      nDefMarca(f, k); cambio = true;
+      var llena = nComidas(f).some(function(c){ return nMomDeHora(c.hora) === k; });
+      if(!llena) filas.push(nDefFila(d, f, k));
+    }
+  });
+  if(cambio) save();
+  if(!filas.length) return Promise.resolve();
+  nut.aplicando = true;
+  return nube.from("comidas").insert(filas).select().then(function(r){
+    nut.aplicando = false;
+    if(r.data) nut.comidas = nut.comidas.concat(r.data);
+  })["catch"](function(){ nut.aplicando = false; });
+}
+/* apuntarla ya, sin esperar a su hora */
+function nDefYa(k){
+  var d = nDefDe(k), f = nSel(); if(!d || !nube || !sesionNube) return;
+  nDefMarca(f, k); save();
+  nube.from("comidas").insert(nDefFila(d, f, k)).select().single().then(function(r){
+    if(r.data){ nut.comidas.push(r.data); nPinta(); }
+  });
+}
+/* con la app abierta, al volver a ella o al pasar la hora de una cajita */
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible" && nut.cargado) nAplicaDefectos().then(nPinta);
+});
+setInterval(function(){ if(nut.cargado && document.visibilityState === "visible") nAplicaDefectos().then(nPinta); }, 5 * 60000);
+
 function nComidas(f){
   return nut.comidas.filter(function(c){ return c.fecha === f; });
 }
@@ -3288,6 +3420,7 @@ function nCarga(forzar){
     nut.integ = {};
     (r[4].data || []).forEach(function(x){ nut.integ[x.proveedor] = x; });
     nSondea();
+    nAplicaDefectos().then(nPinta);
     if(nut.integ.whoop && (forzar || Date.now() - nut.ultSync > 30 * 60000)) nSyncWhoop();
   })["catch"](function(){ nut.cargando = false; nut.cargado = true; });
 }
@@ -3397,10 +3530,18 @@ function nFilaComida(c){
   var est = c.estado === "hecha" ? '<b>' + nMil(c.kcal || 0) + '</b><small>' + (c.prot || 0) + ' g prot</small>'
     : c.estado === "error" ? '<b class="err">Error</b>'
     : '<b class="pend">Calculando</b><small>' + (c.via === "suscripcion" || nut.plan === "propio" ? "en tu Mac" : "") + '</small>';
-  return '<li data-nc="' + c.id + '"><span>' + esc(nNombre(c)) +
+  return '<li data-nc="' + c.id + '"><span>' + esc(nNombre(c)) + (nEsDef(c) ? ' <small class="ndef-t">por defecto</small>' : '') +
     (c.estado === "hecha" && c.pregunta ? '<small class="preg">' + esc(c.pregunta) + '</small>' : '') +
     (c.estado !== "hecha" && c.nota ? '<small>' + esc(c.nota) + '</small>' : '') +
     '</span><span class="k">' + est + '</span></li>';
+}
+/* cajita vacía con comida por defecto: se ve qué se va a apuntar y cuándo */
+function nDefVacia(m, f){
+  var d = nDefDe(m.k);
+  if(!d || f < (d.desde || "") || nDefRepasado(f, m.k)) return '';
+  return '<p class="ndef"><span>Lo de siempre: ' + esc(d.descripcion || "Comida") + ', ' + nMil(d.kcal) + ' kcal.' +
+    (f === nHoy() ? ' Se apunta sola a las ' + m.h + '.' : '') + '</span>' +
+    '<button class="btn sm" data-n="defya" data-mom="' + m.k + '">Apuntar</button></p>';
 }
 function nIcoMom(k){
   return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ({
@@ -3454,7 +3595,7 @@ function nDiaHTML(){
     h += '<div class="ncaja' + (mias.length ? '' : ' vacia') + '"><div class="ncaja-h"><span class="ncaja-ic foto"><img src="img/com/' + m.k + '.webp" alt="" loading="lazy" decoding="async"></span>' +
       '<b>' + m.t + '<small>' + (!mias.length ? 'Vacío' : hechas ? nMil(kc) + ' kcal' : 'Calculando') + '</small></b>' +
       '<button class="mas" data-n="add" data-mom="' + m.k + '" aria-label="Añadir a ' + m.t + '">+</button></div>' +
-      (mias.length ? '<ul class="nlist">' + mias.map(nFilaComida).join("") + '</ul>' : '') + '</div>';
+      (mias.length ? '<ul class="nlist">' + mias.map(nFilaComida).join("") + '</ul>' : nDefVacia(m, f)) + '</div>';
   });
   h += '</div><input type="file" id="n-file" accept="image/*" capture="environment" hidden>';
 
@@ -3665,6 +3806,9 @@ function nAbreAnadir(k){
     op("texto", '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/>', "Describir", "Escribe lo que has comido y se calcula solo.", puede) +
     op("mano", '<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/>', "A mano", "Pones tú las calorías y la proteína.", true) + '</div>' +
     (puede ? '' : '<p class="frase">La foto y la descripción con IA son de la versión de pago. A mano funciona siempre.</p>') +
+    (nDefDe(k) ? '<p class="frase" style="margin-bottom:8px">Tu ' + m.t.toLowerCase() + ' de siempre:</p><div class="chips nrep">' +
+      '<button class="chip now" data-defya="1">' + esc(nDefDe(k).descripcion || "Comida") + ', ' + nMil(nDefDe(k).kcal) + '</button></div>'
+      : '<p class="frase">Si sueles comer lo mismo, apúntalo una vez, ábrelo y pulsa «Usar por defecto»: se apuntará solo cada día.</p>') +
     (rec.length ? '<p class="frase" style="margin-bottom:8px">O repite una de estos días:</p><div class="chips nrep">' + rec.map(function(c, i){
       return '<button class="chip" data-rep="' + i + '">' + esc(nNombre(c)) + ', ' + nMil(c.kcal) + '</button>'; }).join("") + '</div>' : '') +
     '<div class="stack"><button class="btn ghost" data-cierra>Cancelar</button></div>',
@@ -3678,6 +3822,8 @@ function nAbreAnadir(k){
           else nAbreMano();
         });
       });
+      var bd = el.querySelector("[data-defya]");
+      if(bd) bd.addEventListener("click", function(){ cierra(); nDefYa(k); });
       el.querySelectorAll("[data-rep]").forEach(function(b){
         b.addEventListener("click", function(){
           var c = rec[+b.dataset.rep];
@@ -3705,6 +3851,20 @@ function nAbreMano(){
       });
     });
 }
+/* en el detalle de una comida: hacerla la de siempre, dejar de usarla o cambiarla hoy */
+function nDefBloque(c){
+  if(c.estado !== "hecha" || !c.kcal) return '';
+  var k = nMomDeHora(c.hora), m = nMom(k);
+  if(nEsDef(c, k)){
+    return '<div class="ndef-b"><p class="frase" style="margin:0 0 8px">Es tu ' + m.t.toLowerCase() + ' por defecto: se apunta sola cada día.</p>' +
+      '<div class="row">' + (c.nota === N_NOTA_DEF ? '<button class="btn" style="flex:1" data-defotra>Hoy comí otra cosa</button>' : '') +
+      '<button class="btn" style="flex:1" data-defquita>Dejar de usarla</button></div></div>';
+  }
+  var hay = nDefDe(k);
+  return '<div class="ndef-b"><button class="btn" data-defpon>Usar por defecto en ' + m.t.toLowerCase() + '</button>' +
+    '<p class="frase" style="margin:6px 0 0">' + (hay ? 'Sustituye a «' + esc(hay.descripcion || "Comida") + '». ' : '') +
+    'Se apuntará sola cada día; si un día comes otra cosa, la cambias.</p></div>';
+}
 /* detalle: corregir gramos (recalcula en proporción), responder la pregunta o borrar */
 function nAbreComida(id){
   var c = nut.comidas.filter(function(x){ return x.id === id; })[0];
@@ -3722,9 +3882,19 @@ function nAbreComida(id){
     (c.pregunta && nPuede() ? '<div class="campo" style="text-align:left"><label for="n-resp">' + esc(c.pregunta) + '</label><input id="n-resp" placeholder="Tu respuesta"></div>' : '') +
     '<p class="frase" style="margin:0 0 6px">Cajita:</p><div class="chips nrep">' + N_MOM.map(function(m){
       return '<button class="chip' + (m.k === nMomDeHora(c.hora) ? ' now' : '') + '" data-mueve="' + m.k + '">' + m.t + '</button>'; }).join("") + '</div>' +
+    nDefBloque(c) +
     '<div class="stack">' + (filas || c.pregunta ? '<button class="btn primary" id="n-ok">Guardar</button>' : '') +
     '<button class="btn ghost" id="n-del">Borrar</button><button class="btn ghost" data-cierra>Cerrar</button></div>',
     function(el, cierra){
+      var bdp = el.querySelector("[data-defpon]"), bdq = el.querySelector("[data-defquita]"), bdo = el.querySelector("[data-defotra]");
+      if(bdp) bdp.addEventListener("click", function(){ nDefPon(c, nMomDeHora(c.hora)); nPinta(); cierra(); });
+      if(bdq) bdq.addEventListener("click", function(){ nDefQuita(nMomDeHora(c.hora)); nPinta(); cierra(); });
+      if(bdo) bdo.addEventListener("click", function(){
+        var kk = nMomDeHora(c.hora);
+        nube.from("comidas").delete().eq("id", c.id).then(function(){
+          nut.comidas = nut.comidas.filter(function(x){ return x.id !== c.id; }); nPinta(); cierra(); nAbreAnadir(kk);
+        });
+      });
       el.querySelectorAll("[data-mueve]").forEach(function(b){
         b.addEventListener("click", function(){
           var hNueva = nMom(b.dataset.mueve).h;
@@ -3772,6 +3942,8 @@ document.addEventListener("click", function(ev){
     else if(q === "texto") nAbreTexto();
     else if(q === "mano") nAbreMano();
     else if(q === "add") nAbreAnadir(el.dataset.mom);
+    else if(q === "defya") nDefYa(el.dataset.mom);
+    else if(q === "defquita"){ nDefQuita(el.dataset.mom); nPinta(); }
     else if(q === "vista"){ nut.vista = el.dataset.v; render(); }
     else if(q === "dia"){ nut.dia = el.dataset.f === nHoy() ? null : el.dataset.f; nut.gdia = null; nPinta(); }
     else if(q === "gdia"){ nut.gdia = el.dataset.f; nPinta(); }
@@ -4136,31 +4308,25 @@ function vAjustes(){
   g2 += '<div class="sect" id="sect-aviso"><div class="eyebrow">Fuera de la app</div><div class="card">';
   var pOK = ("Notification" in window) && ("PushManager" in window) && ("serviceWorker" in navigator);
   if(pushGuardado() && !pushActivo()){
-    g2 += '<p class="expl" style="margin:0 0 10px"><b>La vía fina está a medias.</b> ' +
-      'El servidor de avisos no responde, así que no llega nada.</p>' +
-      '<div class="row"><button class="btn primary" style="flex:1" data-push="off">Quitarla</button>' +
-      (state.ntfy ? '' : '<button class="btn" style="flex:1" data-ntfy="on">Activar con ntfy</button>') + '</div>';
+    g2 += '<p class="expl" style="margin:0 0 10px"><b>Los avisos no llegan.</b> ' +
+      'El servidor no ha respondido la última vez.</p>' +
+      '<div class="row"><button class="btn primary" style="flex:1" data-push="on">Volver a activar</button>' +
+      '<button class="btn" style="flex:1" data-push="off">Quitarlos</button></div>';
   }else if(pushGuardado()){
     g2 += '<p class="expl" style="margin:0 0 10px"><b>Activado.</b> El final del descanso llega aunque estés en otra app.</p>' +
       '<p class="expl" style="margin:0 0 10px">Tarda hasta 15 segundos. En silencio, vibra.</p>' +
       '<div class="row"><button class="btn primary" style="flex:1" data-push="test">Probar aviso</button>' +
       '<button class="btn" style="flex:1" data-push="off">Quitarlo</button></div>';
-  }else if(state.ntfy){
-    g2 += '<p class="expl" style="margin:0 0 10px"><b>Activado con ntfy.</b> Tu canal: <b>' + state.ntfy + '</b></p>' +
-      '<div class="row"><button class="btn primary" style="flex:1" data-ntfy="test">Probar</button>' +
-      '<button class="btn" style="flex:1" data-ntfy="copia">Copiar canal</button>' +
-      '<button class="btn" style="flex:1" data-ntfy="off">Quitar</button></div>' +
-      '<details class="fold"><summary>Si no llega</summary><div class="in"><ul>' +
-      '<li>En ntfy, suscríbete a tu canal: botón más y pega el nombre.</li>' +
-      '<li>Permite sus notificaciones en Ajustes del iPhone.</li>' +
-      '<li>Prueba con el móvil bloqueado.</li>' +
-      '<li>No compartas el canal: quien lo tenga puede mandarte avisos.</li></ul></div></details>';
   }else{
-    g2 += '<p class="expl" style="margin:0 0 10px">Con la app cerrada no suena: el iPhone congela las webs.</p>' +
-      '<button class="btn primary" data-ntfy="on">Activar con la app ntfy, gratis</button>' +
-      (pOK ? '<details class="fold"><summary>La vía fina, sin app extra</summary><div class="in">' +
-        '<p class="expl">Necesita montar el servidor una vez: AVISOS.md del repositorio.</p>' +
-        '<button class="btn" style="margin-top:8px" data-push="on">Activar avisos propios</button></div></details>' : "");
+    /* los avisos propios son la vía principal; ntfy queda solo para quien ya lo tenía */
+    g2 += '<p class="expl" style="margin:0 0 10px">Para que el final del descanso te llegue aunque estés en WhatsApp o con el móvil bloqueado.</p>' +
+      (pOK ? '<button class="btn primary" data-push="on">Activar avisos</button>'
+           : '<p class="expl" style="margin:0">Abre la app desde su icono de la pantalla de inicio: en Safari a pelo el iPhone no deja avisar. ' +
+             'Para ponerla: Compartir, Añadir a pantalla de inicio.</p>');
+    if(state.ntfy) g2 += '<p class="expl" style="margin:10px 0 0">Ahora te avisa ntfy (canal <b>' + state.ntfy + '</b>). ' +
+      'Al activar los avisos propios deja de usarse.</p>' +
+      '<div class="row" style="margin-top:8px"><button class="btn" style="flex:1" data-ntfy="test">Probar ntfy</button>' +
+      '<button class="btn" style="flex:1" data-ntfy="off">Quitar ntfy</button></div>';
   }
   g2 += '<p class="expl" id="push-estado" style="margin:8px 0 0"></p></div></div>';
 
@@ -4255,13 +4421,13 @@ function csvMarcas(){
   return l.join("\r\n");
 }
 function csvSeries(){
-  var l = ['"fecha";"ciclo";"semana";"entreno";"ejercicio";"serie";"reps_objetivo";"reps_reales";"reps_tras_pausa";"teorico_kg";"real_kg";"recamara";"tecnica"'];
+  var l = ['"fecha";"ciclo";"semana";"entreno";"ejercicio";"serie";"reps_objetivo";"reps_reales";"reps_tras_pausa";"teorico_kg";"real_kg";"recamara";"tecnica";"descanso_seg"'];
   (state.registros || []).forEach(function(x){
     l.push(['"' + x.d + '"', '"' + (x.fn || "") + '"', '"' + x.w + '"', '"' + x.r + '"',
             '"' + x.ex + '"', '"' + x.s + '"', '"' + (x.obj != null ? x.obj : x.reps) + '"',
             '"' + x.reps + '"', '"' + (x.rp2 || "") + '"',
             '"' + nf(x.teo || 0) + '"', '"' + nf(x.kg || 0) + '"',
-            '"' + x.rir + '"', '"' + x.tec + '"'].join(";"));
+            '"' + x.rir + '"', '"' + x.tec + '"', '"' + (x.desc || "") + '"'].join(";"));
   });
   return l.join("\r\n");
 }
@@ -4336,7 +4502,7 @@ function descarga(nombre, texto, vacio){
    en segundo plano. Para avisar fuera, la app apunta el aviso en la tabla
    "avisos" de Supabase y el servidor manda la notificación (ver AVISOS.md).
    La suscripción es de cada dispositivo: vive en localStorage, no en state. */
-var EMPUJE_CLAVE = "BElOu9zVNlmvhO9LKvFab3tBDLC3FWAFQMAVolY-TBeHFnig7WHBNlForwnEPOhntLUSod7E441cvVisC6FGlGY";
+var EMPUJE_CLAVE = "BGDUwkmQdallX5aHsruWK0myIa3ASk2b8jeXSLPYKrsr4MkPSvMLa1uE59ILzdmFdJKBJaihvZsPNDwFeuvRaTw";
 
 function pushGuardado(){
   try{ return JSON.parse(localStorage.getItem("cuaderno-push") || "null"); }catch(e){ return null; }
@@ -4430,25 +4596,59 @@ window.addEventListener("pagehide", programaNtfy);
 var T = {fin:0, total:0, lab:"", sub:"", int:null, wake:null, son:false, prox:0, aviso:null};
 var actx = null;
 
-/* El aviso suena con Web Audio y por eso se mezcla con tu música sin pararla.
-   El precio es que el interruptor de silencio del iPhone lo calla: es la regla
-   de iOS para los sonidos de una web. "transient" avisa al sistema de que es
-   un sonido corto, de los que conviven con lo que esté sonando. */
-try{ if(navigator.audioSession) navigator.audioSession.type = "transient"; }catch(e){}
-function paraAlarma(){ T.son = false; T.prox = 0; }
+/* El aviso suena con Web Audio y se mezcla con tu música sin pararla. El
+   interruptor de silencio del iPhone lo calla: es la regla de iOS para los
+   sonidos de una web.
+   La música se paraba al entrar (19 nov 2026): la sesión de audio se declaraba
+   "transient" nada más abrir, y en iPhone ese tipo puede bajar o cortar lo que
+   suena. Ahora es "ambient", el tipo que convive con la música, y solo se toca
+   al arrancar un descanso. El contexto de audio se duerme al parar el
+   cronómetro y al salir de la app, para no quedarse agarrando el audio. */
+function audioMezcla(){
+  try{ if(navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient"; }catch(e){}
+}
+function audioListo(){
+  audioMezcla();
+  if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(actx.state === "suspended"){ try{ actx.resume(); }catch(e){} }
+  clearTimeout(T.duerme);
+  return actx;
+}
+function audioDuerme(ms){
+  clearTimeout(T.duerme);
+  T.duerme = setTimeout(function(){
+    try{ if(actx && actx.state === "running") actx.suspend(); }catch(e){}
+  }, ms || 0);
+}
+/* 16 dic 2026: el pitido fallaba al volver a la app a mitad de descanso. Al
+   salir se dormía el audio, y al volver el iPhone no deja despertarlo sin un
+   toque: el cronómetro llegaba a cero en silencio. Ahora, con un descanso en
+   marcha, el audio no se duerme al salir, se intenta despertar al volver y
+   cualquier toque en la pantalla lo despierta del todo. */
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "hidden"){ if(!T.int) audioDuerme(0); }
+  else if(T.int && actx && actx.state !== "running"){ try{ actx.resume(); }catch(e){} }
+});
+["pointerdown", "touchend"].forEach(function(ev){
+  document.addEventListener(ev, function(){
+    if(T.int && (!actx || actx.state !== "running")) audioListo();
+  }, {passive:true, capture:true});
+});
+function paraAlarma(){ T.son = false; T.prox = 0; audioDuerme(0); }
 function vibra(){ try{ if(navigator.vibrate) navigator.vibrate([120, 70, 120]); }catch(e){} }
 
 function beep(){
   try{
-    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(!audioListo()) return;
     [0, 0.18, 0.36].forEach(function(t){
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = "square"; o.frequency.value = t === 0.36 ? 1320 : 880;
       g.gain.setValueAtTime(0.0001, actx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.3, actx.currentTime + t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t + 0.14);
+      /* más fuerte y más largo (16 dic 2026): con música en el gimnasio no se oía */
+      g.gain.exponentialRampToValueAtTime(0.6, actx.currentTime + t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t + 0.16);
       o.connect(g); g.connect(actx.destination);
-      o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.16);
+      o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.17);
     });
   }catch(e){}
 }
@@ -4464,8 +4664,8 @@ function startTimer(seg, lab, sub){
   document.getElementById("tfuera").hidden = !!(pushActivo() || state.ntfy);
   var v0 = document.getElementById("vivo");
   if(v0) v0.textContent = "";
-  if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
-  if(actx && actx.state === "suspended") actx.resume();
+  /* se prepara con el toque, que iOS exige; se duerme al parar el cronómetro */
+  audioListo();
   try{
     if(navigator.wakeLock && !T.wake)
       navigator.wakeLock.request("screen").then(function(w){ T.wake = w; })["catch"](function(){});
@@ -4500,6 +4700,7 @@ function tick(){
 /* Al cerrar una serie de básico arranca el descanso. Si es la última y el
    ciclo lleva rest pause, en su lugar arrancan solos los 15 segundos. */
 function trasSerie(p, e, i, j){
+  marcaHora(i, j); saveSesion();
   var c = cargas(p, e), q = 0;
   c.forEach(function(x, k){ if(!setHecho(e, i, k, teoDe(e, x.kg), x.reps)) q++; });
   if(fase(p.f).rp && j === c.length - 1 && !(apunte(i, j) || {}).rp2){
@@ -4511,7 +4712,7 @@ function trasSerie(p, e, i, j){
 }
 
 /* ============================ EVENTOS ============================ */
-document.getElementById("tstop").addEventListener("click", stopTimer);
+document.getElementById("tstop").addEventListener("click", function(){ marcaParo(); stopTimer(); });
 document.getElementById("tplus").addEventListener("click", function(){
   T.fin += 30000; T.total += 30;
   anulaAviso(T.aviso);
@@ -4551,6 +4752,7 @@ document.addEventListener("click", function(ev){
     var p = state.pos, f = fase(p.f), e = RUT[f.rut][letra(f, p.e)][i];
     sesion.sets[i] = sesion.sets[i] || [];
     sesion.sets[i][j] = !sesion.sets[i][j];
+    if(sesion.sets[i][j]) marcaHora(i, j); else quitaHora(i, j);
     saveSesion();
     if(sesion.sets[i][j]){
       var c = cargas(p, e), q = c.filter(function(x, k){ return !sesion.sets[i][k]; }).length;
@@ -4565,6 +4767,7 @@ document.addEventListener("click", function(ev){
     var nd = cargas(pd, ed).length;
     sesion.sets[di] = sesion.sets[di] || [];
     sesion.sets[di][nd] = !sesion.sets[di][nd];
+    if(sesion.sets[di][nd]) marcaHora(di, nd); else quitaHora(di, nd);
     saveSesion();
     if(sesion.sets[di][nd]) startTimer(descansoDe(pd, ed), ed.n, "Ejercicio terminado");
     render(); return;
@@ -4703,14 +4906,20 @@ document.addEventListener("click", function(ev){
           return;
         }
         navigator.serviceWorker.ready.then(function(reg){
-          return reg.pushManager.subscribe({userVisibleOnly:true,
-            applicationServerKey:b64aBytes(EMPUJE_CLAVE)});
+          /* una suscripción hecha con otra clave no vale: se quita antes */
+          return reg.pushManager.getSubscription().then(function(vieja){
+            return vieja ? vieja.unsubscribe()["catch"](function(){}) : null;
+          }).then(function(){
+            return reg.pushManager.subscribe({userVisibleOnly:true,
+              applicationServerKey:b64aBytes(EMPUJE_CLAVE)});
+          });
         }).then(function(sq){
-          try{ localStorage.setItem("cuaderno-push", JSON.stringify(sq)); }catch(e2){}
+          try{ localStorage.setItem("cuaderno-push", JSON.stringify(sq)); localStorage.removeItem("cuaderno-push-ok"); }catch(e2){}
+          if(state.ntfy){ delete state.ntfy; save(); }
           render();
           programaAviso(2, "Avisos activados", "Así llegará el final de cada descanso.");
         })["catch"](function(){
-          peP("No se ha podido activar. Puede que falte montar el servidor: AVISOS.md del repositorio.");
+          peP("No se ha podido activar. Abre la app desde el icono de la pantalla de inicio y prueba otra vez.");
         });
       });
       return;

@@ -4,17 +4,17 @@ Para que el final del descanso llegue como notificación aunque estés en WhatsA
 móvil bloqueado, hace falta montar una vez el lado del servidor en Supabase. Son tres pasos
 y diez minutos. La app ya trae todo lo demás.
 
-## La vía rápida: ntfy (sin montar nada)
+## Estado (19 nov 2026)
 
-Mientras el servidor de abajo no esté montado, la app ofrece un plan B que funciona ya:
-la app gratuita **ntfy** (App Store). En Ajustes, "Aviso fuera de la app", botón "Activar
-con ntfy": la app crea un canal privado aleatorio, te suscribes a él en ntfy y listo. Al
-salir de la app con el cronómetro en marcha, se programa un mensaje que ntfy convierte en
-notificación. Matices: ntfy no permite anular un mensaje ya programado, así que si vuelves
-a la app y acabas el descanso dentro, la notificación llega igual (dice "Descanso
-terminado", no molesta); y el canal viaja por ntfy.sh, así que no lleva ningún dato
-personal, solo el texto del aviso. La vía de abajo, con notificaciones propias, sigue
-siendo la fina: avisa justo a tiempo y se anula sola si atiendes dentro.
+Los avisos propios son la vía principal y ntfy queda solo para quien ya lo tenía: al
+activar los propios, ntfy deja de usarse. El servidor se monta con un solo comando:
+
+    bash supabase/despliega_avisos.sh
+
+Hace los tres pasos de abajo (tabla y reloj, función `empuja`, claves). Las claves VAPID
+se cambiaron el 19 de noviembre porque las anteriores se expusieron; las nuevas están en
+`~/Documents/Cuaderno de Fuerza/Claves_avisos_Cuaderno_nuevas_261119.txt` y la pública en
+`index.html` (`EMPUJE_CLAVE`). La función vive ahora en `supabase/functions/empuja/`.
 
 ## Cómo funciona
 

@@ -61,6 +61,19 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 
 32. Añadido: «¿Cuándo es el siguiente?», con los 7 días siguientes y la hora. Sale apuntado en Hoy.
 
+## 19 de noviembre de 2026
+
+1. Arreglado: la música se paraba al entrar en la app. La sesión de audio se declaraba «transient» al abrir; ahora es «ambient», solo al arrancar un descanso, y el audio se duerme al parar el cronómetro o salir.
+2. Añadido: comida por defecto en cada cajita. Abres una comida apuntada y pulsas «Usar por defecto»; desde entonces se apunta sola cada día al llegar su hora si la cajita está vacía. «Hoy comí otra cosa» la cambia ese día y «Dejar de usarla» la quita. En el + de la cajita sale la de siempre la primera.
+3. Cambiado: el aviso fuera de la app pasa a ser el propio (notificación del sistema, se anula si atiendes el descanso dentro). ntfy deja de ofrecerse; quien lo tenga lo ve hasta activar los propios. Servidor: `supabase/despliega_avisos.sh`.
+
+## 14 y 16 de diciembre de 2026
+
+1. Arreglado: en dominadas el teórico sale en total (tu peso más el lastre) y cuentan las series sin lastre. Debajo del teórico sale de qué serie viene.
+2. Arreglado: el pitido del descanso no sonaba si salías de la app a mitad de descanso y volvías. Ahora el audio no se duerme con un descanso en marcha y cualquier toque lo despierta. El pitido es más fuerte y algo más largo.
+3. Añadido: descanso real entre series. Va desde que cierras una serie hasta que paras el cronómetro o, si no lo paras, hasta que cierras la siguiente. Sale en cada serie, en el resumen del ejercicio, en el registro de los básicos y en el CSV (columna descanso_seg).
+4. Arreglado: el teórico ignora las series de más de 15 repeticiones. Un dedazo (400 en vez de 4) lo disparaba.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.
