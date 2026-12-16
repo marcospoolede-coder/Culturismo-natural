@@ -534,7 +534,14 @@
   .pgraf{display:block; width:100%; height:auto; margin-top:12px; color:var(--accent)}
   .pgraf text{font-size:11px; fill:var(--ink-3); font-family:inherit}
   .pgraf .pg-l{stroke:var(--line); stroke-width:1}
-  .com-yo{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .rango{display:flex; align-items:center; gap:12px}
+  .rango-img{width:58px; height:58px; flex:none}
+  .rango-t{flex:1; min-width:0}
+  .rango-t small{display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+  .rango-t b{display:block; font-size:20px; line-height:1.15}
+  .rango-t span{display:block; font-size:13px; color:var(--ink-2); margin-top:2px}
+  .rango-bar{height:8px; border-radius:99px; background:var(--surface-2); margin-top:14px; overflow:hidden}
+  .rango-bar i{display:block; height:100%; border-radius:99px; background:var(--accent)}
   .com-pts{font-size:40px; font-weight:800; line-height:1}
   .com-pts small{font-size:13px; font-weight:600; color:var(--ink-2); margin-left:4px}
   .com-comp{display:flex; align-items:center; gap:10px; margin-top:12px; font-weight:700}
@@ -885,7 +892,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "16 de diciembre de 2026, 19:00";
+var VERSION = "16 de diciembre de 2026, 20:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -2341,7 +2348,7 @@ function abreBloque(i){
 
 function vProgreso(){
   var p = state.pos, f = fase(p.f), sig = fase(p.f + 1 < FASES.length ? p.f + 1 : 0);
-  var h = '<div class="sect"><div class="card">' +
+  var h = vRango() + '<div class="sect"><div class="card">' +
     '<button type="button" data-bloque="' + p.f + '" style="display:block; width:100%; padding:0; border:0; background:none; cursor:pointer" aria-label="Ver el ' + esc(f.n) + '">' +
     '<img class="ilu-169" src="img/bloques/' + f.id + '.webp" alt=""></button>' +
     '<div class="camino-t"><span>' + esc(f.n) + ' de ' + FASES.length + ' bloques</span>' +
@@ -3000,10 +3007,13 @@ function medallaSVG(m, cls){
     '<path d="M14 40c2 6 7 11 13 13M50 40c-2 6-7 11-13 13M12 30c0-6 3-12 8-16M52 30c0-6-3-12-8-16" class="med-l"/>' +
     '<text x="32" y="' + (m.t.length > 2 ? 37 : 39) + '" text-anchor="middle" class="med-t' + (m.t.length > 2 ? ' med-tl' : '') + '">' + esc(m.t) + '</text></svg>';
 }
+/* medallas de puntuación que ya tienen foto en img/logros (ver IMAGENES.md,
+   apartado 9): se apuntan aquí, p. ej. {p25:1, p40:1}, y dejan de dibujarse */
+var MED_FOTO = {};
 function logroImg(id, cls){
   var l = LOGROS.filter(function(x){ return x.id === id; })[0];
   cls = cls || "logro-img";
-  if(l && l.med) return medallaSVG(l.med, cls);
+  if(l && l.med && !MED_FOTO[id]) return medallaSVG(l.med, cls);
   return '<img class="' + cls + '" src="img/logros/' + esc(id) + '.webp" alt="" loading="lazy">';
 }
 function daLogro(id){
@@ -3193,20 +3203,55 @@ function vPeso(){
   return h + '</div></div>';
 }
 
+/* ---- tu puntuación y tu rango, lo primero de Progreso (16 dic 2026) ----
+   El rango es la medalla de puntos que corresponde a tu puntuación de hoy. */
+var RANGOS = [
+  {n:0,  id:null,  t:"Aspirante"},
+  {n:25, id:"p25", t:"Efebo"},
+  {n:40, id:"p40", t:"Hoplita"},
+  {n:55, id:"p55", t:"Atleta de Olimpia"},
+  {n:70, id:"p70", t:"Espartano"},
+  {n:85, id:"p85", t:"Campeón olímpico"},
+  {n:95, id:"p95", t:"Semidiós"}
+];
+function rangoDe(pts){
+  var r = RANGOS[0], sig = null;
+  RANGOS.forEach(function(x, i){ if(pts >= x.n){ r = x; sig = RANGOS[i + 1] || null; } });
+  return {r:r, sig:sig};
+}
+function vRango(){
+  if(state.ejemplo) return "";
+  var pu = puntuacion(), rg = rangoDe(pu.puntos), r = rg.r, sig = rg.sig;
+  var yo = comDatos && !comDatos.err ? comDatos.rank.filter(function(x){ return x.yo; })[0] : null;
+  var h = '<div class="sect"><div class="eyebrow">Tu puntuación' + info("puntos") + '</div><div class="card">' +
+    '<div class="rango">' + (r.id ? logroImg(r.id, "rango-img") : '') +
+    '<div class="rango-t"><small>Tu rango</small><b>' + esc(r.t) + '</b>' +
+    (yo ? '<span>' + yo.pos + '.º de ' + comDatos.rank.length + ' en la comunidad</span>' : '') + '</div>' +
+    '<div class="com-pts">' + pu.puntos + '<small>de 100</small></div></div>';
+  if(sig){
+    var tramo = (pu.puntos - r.n) / (sig.n - r.n) * 100;
+    h += '<div class="rango-bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, tramo)).toFixed(0) + '%"></i></div>' +
+      '<p class="note" style="margin:6px 0 0">Te faltan ' + (sig.n - pu.puntos) + ' punto' + (sig.n - pu.puntos === 1 ? '' : 's') +
+      ' para ' + esc(sig.t) + '.</p>';
+  }else{
+    h += '<p class="note" style="margin:8px 0 0">Has llegado al rango más alto.</p>';
+  }
+  h += '<div class="chips" style="margin-top:12px"><span class="chip">Constancia ' + pu.constancia + '</span><span class="chip">Fuerza ' + pu.fuerza + '</span></div>' +
+    '<p class="expl" style="margin-bottom:0">Constancia: ' + pu.hechas + ' de ' + (meta() * COM_SEM) + ' entrenos en 8 semanas y ' + pu.racha +
+    ' semana' + (pu.racha === 1 ? '' : 's') + ' de racha. ' +
+    (pu.n ? 'Fuerza: tus teóricos de ' + pu.n + ' básico' + (pu.n > 1 ? 's' : '') + ' suman ' + nf(redondea(pu.suma)) +
+      ' kg, ' + nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + ' veces tu peso.'
+      : 'Fuerza: todavía no hay series apuntadas en los últimos 90 días.') + '</p>';
+  return h + '</div></div>';
+}
+
 function vComunidad(){
   var h = '<div class="sect"><div class="eyebrow">Comunidad' + info("puntos") + '</div><div class="card">';
   if(!sesionNube){
     return h + '<p class="note" style="margin:0">Entra en tu cuenta, en Ajustes, para salir en la clasificación.</p></div></div>';
   }
-  var pu = puntuacion(), c = state.com || {};
-  h += '<div class="com-yo"><div class="com-pts">' + pu.puntos + '<small>de 100</small></div>' +
-    '<div class="chips"><span class="chip">Fuerza ' + pu.fuerza + '</span><span class="chip">Constancia ' + pu.constancia + '</span></div></div>' +
-    '<p class="expl">' + (pu.n ? 'Fuerza: tus teóricos de ' + pu.n + ' básico' + (pu.n > 1 ? 's' : '') + ' suman ' + nf(redondea(pu.suma)) +
-      ' kg, ' + nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + ' veces tu peso. '
-      : 'Fuerza: todavía no hay series apuntadas en los últimos 90 días. ') +
-    'Constancia: ' + pu.hechas + ' de ' + (meta() * COM_SEM) + ' entrenos en 8 semanas y ' + pu.racha +
-    ' semana' + (pu.racha === 1 ? '' : 's') + ' de racha.</p>';
-  h += '<label class="com-comp"><input type="checkbox" data-comp="1"' + (c.publico ? ' checked' : '') + '>' +
+  var c = state.com || {};
+  h += '<label class="com-comp" style="margin-top:0"><input type="checkbox" data-comp="1"' + (c.publico ? ' checked' : '') + '>' +
     '<span>Compartir con la comunidad</span></label>' +
     '<div class="wfield"><label for="com-alias">Tu alias</label><input id="com-alias" data-alias="1" maxlength="24" value="' +
     esc(c.alias || "") + '" placeholder="cómo te verán"></div>' +

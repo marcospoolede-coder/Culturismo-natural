@@ -158,6 +158,31 @@ Greek museum still life, soft light from the upper left, deep charcoal
 background (#101214), photorealistic, no text, no letters, no logos, 1200x630.
 ```
 
+## 9. Medallas de la puntuación (9), cuadradas
+
+16 de diciembre de 2026. Mismo encargo que los logros del apartado 4, cambiando el metal de
+la moneda según la fila. Carpeta `img/logros/`, archivo con el id. Mientras no estén, la app
+las dibuja como monedas con su número. Cuando estén, se apuntan en `MED_FOTO` de `index.html`.
+
+```
+An ancient Greek [METAL] coin seen from the front, worn irregular edge,
+raised relief showing [MOTIVO], deep charcoal background (#101214),
+soft light from the upper left, photorealistic, no text, no letters,
+no numbers, centered, 1:1.
+```
+
+| Archivo | Medalla | Metal | Motivo |
+|---|---|---|---|
+| `p25.webp` | Efebo, 25 puntos | bronze | a young athlete's strigil crossed with a small oil flask |
+| `p40.webp` | Hoplita, 40 puntos | bronze | a round hoplite shield with a spear behind it |
+| `p55.webp` | Atleta de Olimpia, 55 puntos | silver | a discus thrower in mid throw |
+| `p70.webp` | Espartano, 70 puntos | silver | a Corinthian helmet with a tall horsehair crest |
+| `p85.webp` | Campeón olímpico, 85 puntos | gold | a victor crowned with an olive wreath, riding a four horse chariot |
+| `p95.webp` | Semidiós, 95 puntos | gold | an eagle with spread wings holding a thunderbolt |
+| `c100.webp` | Como un reloj | silver | an ancient sundial with its shadow line |
+| `f75.webp` | Fuerza de titán | gold | a titan carrying a whole Doric column on his back |
+| `sube10.webp` | Remontada | bronze | a phoenix rising from flames |
+
 ## Formato y peso
 
 Las fotos de ejercicios pesan unos 28 KB de media. Las nuevas tienen que ir en esa línea.
