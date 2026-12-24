@@ -182,6 +182,84 @@ no numbers, centered, 1:1.
 | `c100.webp` | Como un reloj | silver | an ancient sundial with its shadow line |
 | `f75.webp` | Fuerza de titán | gold | a titan carrying a whole Doric column on his back |
 | `sube10.webp` | Remontada | bronze | a phoenix rising from flames |
+| `p105.webp` | Héroe, 105 puntos | gold | a bronze sword crossed with a laurel branch |
+| `p115.webp` | Argonauta, 115 puntos | gold | the ship Argo with its oars out |
+| `p125.webp` | Aquiles, 125 puntos | gold | a tall crested helmet in profile |
+| `p140.webp` | Heracles, 140 puntos | dark obsidian with gold relief | a lion skin draped over a club |
+| `p155.webp` | Titán, 155 puntos | dark obsidian with gold relief | a giant hand cracking a mountain |
+| `p170.webp` | Atlas, 170 puntos | dark obsidian with gold relief | a kneeling figure holding the sphere of the sky |
+| `p185.webp` | Dios del Olimpo, 185 puntos | dark obsidian with gold relief | Mount Olympus with a temple on its peak |
+| `p200.webp` | Ares, 200 puntos | white marble with gold relief | a spear and a round war shield |
+| `p225.webp` | Zeus, 225 puntos | white marble with gold relief | a thunderbolt held in a fist |
+| `p250.webp` | Inmortal, 250 puntos | white marble with gold relief | an ouroboros, the snake that bites its own tail |
+
+Las diez últimas (de 105 a 250) se añadieron el 24 de diciembre de 2026, con los rangos nuevos.
+
+## 10. Personajes de los rangos (17), verticales 4:5
+
+24 de diciembre de 2026. Un personaje por rango, el mismo hombre de principio a fin, que gana
+músculo y leyenda según sube. Sale grande en Progreso, en la tarjeta de tu puntuación, y en el
+desplegable «Los 17 rangos». Carpeta `img/rangos/`, archivo `r` más los puntos del rango.
+Mientras no estén, la app dibuja un muñeco que gana músculo. Cuando estén, se convierten con
+`python3 scripts/optimiza_imagenes.py <carpeta>` (400 x 500, menos de 35 KB) y se apuntan en
+`RANGO_FOTO` de `index.html`.
+
+```
+Vas a crear una serie de 17 retratos de personaje para la escala de rangos de
+una app de entrenamiento de fuerza. Haz una imagen cada vez, en orden, y
+dame el nombre de archivo de cada una.
+
+ESTILO COMÚN, IGUAL EN LAS 17:
+The SAME man in every image: short dark curly hair, short dark beard, olive
+skin, strong jaw, determined calm look. Full body, standing, front view,
+centered, feet visible, heroic but natural pose. He gets more muscular and
+more legendary from image 1 to image 17, so the series reads as an evolution.
+Stylized 3D character art, like premium hero cards of a modern video game,
+cinematic rim light from behind, soft key light from the upper left, plain
+deep charcoal background with a faint warm glow behind the figure, no
+scenery, ancient Greek theme, warm gold accents. Vertical 4:5, 800x1000.
+No text, no letters, no numbers, no logos, no watermark, no frame.
+Plain background and few fine textures, so the image compresses well.
+
+LOS 17 PERSONAJES:
+1. r0.webp, Aspirante: a skinny young man, thin arms, plain grey wool tunic,
+   barefoot, holding a short wooden stick, nervous but eager.
+2. r25.webp, Efebo: a lean young athlete, short white tunic, holding a bronze
+   strigil and a small oil flask, light muscle tone.
+3. r40.webp, Hoplita: a fit soldier, linen armour, round bronze shield and a
+   spear, arms starting to show muscle.
+4. r55.webp, Atleta de Olimpia: an athletic discus thrower, bare torso, short
+   white loincloth, holding a discus, visible abs.
+5. r70.webp, Espartano: a muscular Spartan, red cape, Corinthian helmet held
+   under one arm, strong defined chest and arms.
+6. r85.webp, Campeón olímpico: a very muscular champion, olive wreath on his
+   head, palm branch in one hand, white cloak with gold trim.
+7. r95.webp, Semidiós: a demigod, big muscles, bronze shoulder guards, a faint
+   golden glow in his eyes and a soft light around him.
+8. r105.webp, Héroe: a legendary hero, polished bronze breastplate, sword held
+   low, cape moving in the wind.
+9. r115.webp, Argonauta: a hero sailor, the golden fleece over one shoulder, a
+   ship's oar in his hand, rope across his chest.
+10. r125.webp, Aquiles: a huge warrior in gleaming bronze armour, tall crested
+    helmet, spear and a round shield with a sun emblem.
+11. r140.webp, Heracles: enormous muscles, a lion skin over his head and
+    shoulders, a massive wooden club resting on one shoulder.
+12. r155.webp, Titán: a gigantic titan, skin like cracked stone with glowing
+    orange veins, holding a broken marble column.
+13. r170.webp, Atlas: colossal muscles straining, holding a huge sphere of
+    stars and constellations on his shoulders.
+14. r185.webp, Dios del Olimpo: a god, white and gold robe over one shoulder,
+    gold laurel wreath, skin with a soft divine glow, light clouds at his feet.
+15. r200.webp, Ares: the god of war, black and gold armour, a spear wrapped in
+    fire, glowing embers floating around him.
+16. r225.webp, Zeus: king of the gods, the same face with a short silver beard,
+    a crackling thunderbolt in his raised hand, storm light around him.
+17. r250.webp, Inmortal: his body turned into polished white marble with gold
+    veins, a golden halo behind his head, floating slightly above the ground,
+    serene expression.
+
+Empieza ahora por la imagen 1.
+```
 
 ## Formato y peso
 
@@ -193,6 +271,7 @@ Las fotos de ejercicios pesan unos 28 KB de media. Las nuevas tienen que ir en e
 | 1:1, cajitas y vacías | 512 x 512 | WebP | 30 KB |
 | 1:1, medallas | 256 x 256 | WebP | 15 KB |
 | 4:5, bienvenida | 800 x 1000 | WebP | 70 KB |
+| 4:5, personajes de los rangos | 400 x 500 | WebP | 35 KB |
 | Vista previa al compartir | 1200 x 630 | JPG | 150 KB |
 
 Los generadores suelen entregar PNG de 1 a 2 MB aunque se les pida otra cosa. No pasa nada:

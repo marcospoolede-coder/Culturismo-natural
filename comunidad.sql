@@ -14,9 +14,9 @@ create table if not exists public.comunidad (
   user_id     uuid primary key references auth.users(id) on delete cascade,
   alias       text check (alias is null or char_length(alias) between 2 and 24),
   publico     boolean not null default false,
-  puntos      int not null default 0 check (puntos between 0 and 100),
-  fuerza      int not null default 0 check (fuerza between 0 and 100),
-  constancia  int not null default 0 check (constancia between 0 and 100),
+  puntos      int not null default 0 check (puntos >= 0),
+  fuerza      int not null default 0 check (fuerza >= 0),
+  constancia  int not null default 0 check (constancia >= 0),
   actualizado timestamptz not null default now()
 );
 alter table public.comunidad enable row level security;

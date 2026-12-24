@@ -22,7 +22,11 @@ G = {  # grupo: (carpeta, ancho, alto, KB máximos, nombres)
     "bienvenida": ("img/bienvenida", 800, 1000, 70, "1 2 3 4 5 6 7"),
     "vacio":      ("img/vacio",      512, 512, 30, "sesiones marcas comidas"),
     "logros":     ("img/logros",     256, 256, 15, "s1 w1 w4 w12 w24 s25 s50 s100 ciclo pr pico "
-                                                   "f_c1 f_c2 f_c3 f_c4 f_c5 f_c6 f_f f_fin"),
+                                                   "f_c1 f_c2 f_c3 f_c4 f_c5 f_c6 f_f f_fin "
+                                                   "p25 p40 p55 p70 p85 p95 c100 f75 sube10 "
+                                                   "p105 p115 p125 p140 p155 p170 p185 p200 p225 p250"),
+    "rangos":     ("img/rangos",     400, 500, 35, "r0 r25 r40 r55 r70 r85 r95 r105 r115 r125 "
+                                                   "r140 r155 r170 r185 r200 r225 r250"),
     "compartir":  ("img",           1200, 630, 150, "compartir"),
 }
 DESTINO = {n: (k,) + v[:4] for k, v in G.items() for n in v[4].split()}

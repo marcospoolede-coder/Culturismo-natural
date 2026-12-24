@@ -86,6 +86,10 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 
 13. Quitado: los puntos que sumaban por sesión. Queda una sola puntuación, la de 0 a 100: sale en la tarjeta de la semana y al cerrar un entreno.
 
+14. Cambiado (24 dic): la puntuación ya no acaba en 100. La fuerza sigue subiendo por encima de 12 veces tu peso y la racha suma 2 puntos de constancia por cada semana pasadas las 12. Hay que ejecutar `comunidad_sin_tope.sql` en Supabase; hasta entonces la clasificación guarda como mucho 100.
+15. Añadido: 10 rangos por encima de Semidiós, cada uno con su medalla: Héroe (105), Argonauta (115), Aquiles (125), Heracles (140), Titán (155), Atlas (170), Dios del Olimpo (185), Ares (200), Zeus (225) e Inmortal (250).
+16. Añadido: un personaje por rango que gana músculo según subes, en la tarjeta de tu puntuación y en el desplegable «Los 17 rangos». De momento es un muñeco dibujado; los encargos de las imágenes están en IMAGENES.md, apartado 10.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

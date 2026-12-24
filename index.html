@@ -559,6 +559,22 @@
   .med-plata{--mf:#C9CDD2; --mb:#3B4148}
   .med-oro{--mf:#D9B44A; --mb:#5C4508}
   .med-azul{--mf:#1D5B82; --mb:#E6EEF4}
+  .med-mito{--mf:#2B2140; --mb:#D9B44A}
+  .med-olimpo{--mf:#F4F1EA; --mb:#A8841F}
+  .med .med-txl{font-size:15px}
+  /* monigotes del rango */
+  .mn .mn-f{fill:var(--accent)} .mn .mn-c{stroke:var(--accent)} .mn .mn-s{fill:var(--ink)}
+  .mn .mn-d{stroke:var(--surface); stroke-width:1.1; opacity:.6}
+  .mn .mn-l{fill:#D9B44A} .mn .mn-h{fill:#D9B44A; opacity:.25}
+  .rango-mn{width:64px; height:auto; flex:none}
+  img.rfoto{aspect-ratio:4/5; object-fit:cover; border-radius:12px; background:#101214}
+  img.rango-mn{width:76px}
+  .rangos{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .rangos div{text-align:center; font-size:12px; line-height:1.25; color:var(--ink-2)}
+  .rangos div b{display:block; color:var(--ink); font-size:12.5px}
+  .rangos .mn{width:100%; height:auto; max-width:72px; margin:0 auto 2px; display:block}
+  .rangos .off{opacity:.35}
+  .rangos .yo b{color:var(--accent)}
   .rm input{width:86px; padding:10px 9px; border-radius:11px; border:1px solid var(--line-2);
             background:var(--surface-2); font-size:17px; font-weight:700; text-align:right}
   .rm .u{font-size:13.5px; color:var(--ink-3); width:16px}
@@ -892,7 +908,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "16 de diciembre de 2026, 20:30";
+var VERSION = "24 de diciembre de 2026, 13:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -2687,7 +2703,7 @@ function vCal(){
         '<span class="rachapill esc' + ((state.escudos || 0) > 0 ? " on" : "") + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>' +
         (state.escudos || 0) + (state.escudos === 1 ? " escudo" : " escudos") + '</span>' +
-        '<span class="rachapill pts">' + puntuacion().puntos + ' de 100</span>' +
+        '<span class="rachapill pts">' + puntuacion().puntos + ' puntos</span>' +
       '</div></div></div></div>';
 
   h += '<div class="sect"><div class="kpis">' +
@@ -2756,7 +2772,7 @@ function vCal(){
    pero cada palabra lleva una i al lado que la explica en dos frases. */
 var GLOSARIO = {
   puntos:    {t:"Puntuación de la comunidad",
-              d:"De 0 a 100: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha. Si no compartes, sales como Anónimo y solo se ve tu puntuación."},
+              d:"Empieza en 0 y no tiene techo: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100 y por encima sigue subiendo. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha; con 12 semanas seguidas llegas a 100 y cada semana más suma 2. Si fallas una semana sin escudo, la racha vuelve a 0. Si no compartes, sales como Anónimo y solo se ve tu puntuación."},
   maximal:   {t:"Maximal, o 1RM",
               d:"El peso máximo que levantas una sola vez, bien hecho. De ese número salen todos los pesos del plan."},
   recamara:  {t:"Recámara, o RIR",
@@ -2994,6 +3010,17 @@ var LOGROS = [
   {id:"p70",  n:"Espartano",          d:"Llegar a 70 puntos",  med:{t:"70", c:"plata"}},
   {id:"p85",  n:"Campeón olímpico",   d:"Llegar a 85 puntos",  med:{t:"85", c:"oro"}},
   {id:"p95",  n:"Semidiós",           d:"Llegar a 95 puntos",  med:{t:"95", c:"oro"}},
+  /* rangos por encima de Semidiós (24 dic 2026, Marcos) */
+  {id:"p105", n:"Héroe",              d:"Llegar a 105 puntos", med:{t:"105", c:"oro"}},
+  {id:"p115", n:"Argonauta",          d:"Llegar a 115 puntos", med:{t:"115", c:"oro"}},
+  {id:"p125", n:"Aquiles",            d:"Llegar a 125 puntos", med:{t:"125", c:"oro"}},
+  {id:"p140", n:"Heracles",           d:"Llegar a 140 puntos", med:{t:"140", c:"mito"}},
+  {id:"p155", n:"Titán",              d:"Llegar a 155 puntos", med:{t:"155", c:"mito"}},
+  {id:"p170", n:"Atlas",              d:"Llegar a 170 puntos", med:{t:"170", c:"mito"}},
+  {id:"p185", n:"Dios del Olimpo",    d:"Llegar a 185 puntos", med:{t:"185", c:"mito"}},
+  {id:"p200", n:"Ares",               d:"Llegar a 200 puntos", med:{t:"200", c:"olimpo"}},
+  {id:"p225", n:"Zeus",               d:"Llegar a 225 puntos", med:{t:"225", c:"olimpo"}},
+  {id:"p250", n:"Inmortal",           d:"Llegar a 250 puntos", med:{t:"250", c:"olimpo"}},
   {id:"c100", n:"Como un reloj",      d:"Constancia de 100: todos los entrenos de 8 semanas y 12 de racha", med:{t:"C", c:"azul"}},
   {id:"f75",  n:"Fuerza de titán",    d:"Fuerza de 75: tus seis básicos suman 9 veces tu peso", med:{t:"F", c:"azul"}},
   {id:"sube10",n:"Remontada",         d:"Subir 10 puntos en 30 días", med:{t:"+10", c:"azul"}}
@@ -3005,7 +3032,7 @@ function medallaSVG(m, cls){
     '<circle cx="32" cy="32" r="31" class="med-f"/>' +
     '<circle cx="32" cy="32" r="25" class="med-r"/>' +
     '<path d="M14 40c2 6 7 11 13 13M50 40c-2 6-7 11-13 13M12 30c0-6 3-12 8-16M52 30c0-6-3-12-8-16" class="med-l"/>' +
-    '<text x="32" y="' + (m.t.length > 2 ? 37 : 39) + '" text-anchor="middle" class="med-t' + (m.t.length > 2 ? ' med-tl' : '') + '">' + esc(m.t) + '</text></svg>';
+    '<text x="32" y="' + (m.t.length > 2 ? 37 : 39) + '" text-anchor="middle" class="med-t' + (m.t.length > 2 ? ' med-tl' : '') + (/^\d{3}$/.test(m.t) ? ' med-txl' : '') + '">' + esc(m.t) + '</text></svg>';
 }
 /* medallas de puntuación que ya tienen foto en img/logros (ver IMAGENES.md,
    apartado 9): se apuntan aquí, p. ej. {p25:1, p40:1}, y dejan de dibujarse */
@@ -3038,7 +3065,7 @@ function revisaLogros(cerroFase, eraFuerza, fId){
   mira(!!fId, "f_" + fId);
   if(!state.ejemplo){
     var pu = puntuacion(), hoyI = iso();
-    [25, 40, 55, 70, 85, 95].forEach(function(n){ mira(pu.puntos >= n, "p" + n); });
+    RANGOS.forEach(function(x){ if(x.id) mira(pu.puntos >= x.n, x.id); });
     mira(pu.constancia >= 100, "c100");
     mira(pu.fuerza >= 75, "f75");
     /* histórico de la puntuación, un dato por día, para la remontada */
@@ -3081,14 +3108,17 @@ function rmMeses(k){
 function puntuacion(){
   var suma = 0, n = 0;
   LIFTS.forEach(function(l){ var v = rmMeses(l.k); if(v){ suma += v; n++; } });
-  var fuerza = Math.min(100, Math.round(suma / pesoCorp() / COM_TOPE * 100));
+  /* 24 dic 2026 (Marcos): la puntuación ya no acaba en 100. La fuerza sigue
+     subiendo por encima de 12 veces tu peso y la racha suma 2 puntos de
+     constancia por cada semana pasadas las 12. */
+  var fuerza = Math.round(suma / pesoCorp() / COM_TOPE * 100);
   var m = porDia(), lim = new Date(), hechas = 0;
   lim.setDate(lim.getDate() - COM_SEM * 7);
   var desde = iso(lim);
   Object.keys(m).forEach(function(d){ if(d >= desde) hechas += m[d].length; });
   var r = racha();
-  var constancia = Math.round((Math.min(1, hechas / (meta() * COM_SEM)) * 0.7 +
-                               Math.min(1, r / COM_RACHA) * 0.3) * 100);
+  var constancia = Math.round(Math.min(1, hechas / (meta() * COM_SEM)) * 70 +
+                              Math.min(1, r / COM_RACHA) * 30 + Math.max(0, r - COM_RACHA) * 2);
   return {puntos:Math.round(fuerza * COM_PESO_F + constancia * (1 - COM_PESO_F)), fuerza:fuerza, constancia:constancia,
           suma:suma, n:n, hechas:hechas, racha:r};
 }
@@ -3102,8 +3132,15 @@ function subeComunidad(){
   var k = JSON.stringify(fila);
   if(k === comEnviado) return Promise.resolve();
   fila.actualizado = new Date().toISOString();
-  return nube.from("comunidad").upsert(fila).then(function(r){ if(!r.error) comEnviado = k; })
-    ["catch"](function(){});
+  return nube.from("comunidad").upsert(fila).then(function(r){
+    if(!r.error){ comEnviado = k; return; }
+    /* hasta que se ejecute comunidad_sin_tope.sql la tabla no admite más de 100 */
+    if(/check/i.test(r.error.message || "")){
+      var f2 = {}; Object.keys(fila).forEach(function(x){ f2[x] = fila[x]; });
+      ["puntos", "fuerza", "constancia"].forEach(function(x){ f2[x] = Math.min(100, f2[x]); });
+      return nube.from("comunidad").upsert(f2);
+    }
+  })["catch"](function(){});
 }
 function publicaLogros(ids){
   if(!ids || !ids.length || !comPublico() || !nube || !sesionNube || !aprobado()) return;
@@ -3212,8 +3249,119 @@ var RANGOS = [
   {n:55, id:"p55", t:"Atleta de Olimpia"},
   {n:70, id:"p70", t:"Espartano"},
   {n:85, id:"p85", t:"Campeón olímpico"},
-  {n:95, id:"p95", t:"Semidiós"}
+  {n:95, id:"p95", t:"Semidiós"},
+  {n:105, id:"p105", t:"Héroe"},
+  {n:115, id:"p115", t:"Argonauta"},
+  {n:125, id:"p125", t:"Aquiles"},
+  {n:140, id:"p140", t:"Heracles"},
+  {n:155, id:"p155", t:"Titán"},
+  {n:170, id:"p170", t:"Atlas"},
+  {n:185, id:"p185", t:"Dios del Olimpo"},
+  {n:200, id:"p200", t:"Ares"},
+  {n:225, id:"p225", t:"Zeus"},
+  {n:250, id:"p250", t:"Inmortal"}
 ];
+/* ---- monigotes del rango (24 dic 2026, Marcos): un muñeco por rango que
+   gana músculo según subes. Se dibuja en SVG con un solo número m, de 0
+   (flaco) a 1 (dios del Olimpo): hombros, brazos, pecho y piernas crecen con
+   m; a partir de cierto punto se marcan pectorales, abdominales y venas, y
+   los dioses llevan laurel. Sin fotos, así pesa nada y se ve igual en claro y
+   en oscuro. */
+function monigote(m, cls, op){
+  op = op || {};
+  var c = 60, f = function(x){ return x.toFixed(1); };
+  var sh = 12 + 20 * m, wa = 9.5 + 3 * m, hp = 11.5 + 3 * m;
+  var de = 3.5 + 7 * m, bi = 2.8 + 5.8 * m, fa = 2.6 + 3.4 * m, gb = 0.95 + 0.3 * m;
+  var th = 4.6 + 6.4 * m, ca = 3 + 3.6 * m, nk = 3.2 + 4.5 * m;
+  var ty = 43 - 1.5 * m;                               /* altura de hombros */
+  var tr = 4 * m;                                      /* trapecios */
+  var ex = 3 + 13 * m;                                 /* los brazos se abren con los dorsales */
+  var s = '';
+  function lado(k){                                    /* k = -1 izquierda, 1 derecha */
+    var shx = c + k * (sh - 2), elx = c + k * (sh + ex * 0.55), ely = ty + 30;
+    var wrx = c + k * (sh + ex * 0.75), wry = ty + 58;
+    var o = '';
+    /* brazo y antebrazo */
+    o += '<path d="M' + f(shx) + ' ' + f(ty + 3) + 'L' + f(elx) + ' ' + f(ely) + '" stroke-width="' + f(bi * 2) + '"/>';
+    o += '<path d="M' + f(elx) + ' ' + f(ely) + 'L' + f(wrx) + ' ' + f(wry) + '" stroke-width="' + f(fa * 2) + '"/>';
+    /* bíceps y antebrazo, abultados */
+    o += '<ellipse class="mn-f" cx="' + f((shx + elx) / 2 + k * bi * 0.25) + '" cy="' + f(ty + 15) + '" rx="' + f(bi * gb) + '" ry="' + f(10 + 2 * m) + '" transform="rotate(' + f(-k * Math.atan2(elx - shx, ely - ty) * 57.3) + ' ' + f((shx + elx) / 2) + ' ' + f(ty + 15) + ')"/>';
+    o += '<ellipse class="mn-f" cx="' + f((elx + wrx) / 2) + '" cy="' + f(ely + 9) + '" rx="' + f(fa * gb) + '" ry="' + f(8 + m) + '" transform="rotate(' + f(-k * Math.atan2(wrx - elx, wry - ely) * 57.3) + ' ' + f((elx + wrx) / 2) + ' ' + f(ely + 9) + ')"/>';
+    /* mano */
+    o += '<circle class="mn-f" cx="' + f(wrx) + '" cy="' + f(wry + 3) + '" r="' + f(3.4 + m) + '"/>';
+    /* deltoides */
+    o += '<circle class="mn-f" cx="' + f(c + k * (sh - 1)) + '" cy="' + f(ty + 4) + '" r="' + f(de) + '"/>';
+    /* pierna: muslo, gemelo y pie */
+    var hx = c + k * (hp - th * 0.55), kx = c + k * (6 + 3.5 * m), ky = 146, ax = c + k * (7 + 2 * m), ay = 184;
+    o += '<path d="M' + f(hx) + ' 110L' + f(kx) + ' ' + ky + '" stroke-width="' + f(th * 2) + '"/>';
+    o += '<path d="M' + f(kx) + ' ' + ky + 'L' + f(ax) + ' ' + ay + '" stroke-width="' + f(ca * 2) + '"/>';
+    o += '<ellipse class="mn-f" cx="' + f((hx + kx) / 2 + k * th * 0.2) + '" cy="126" rx="' + f(th * gb) + '" ry="16"/>';
+    o += '<ellipse class="mn-f" cx="' + f(kx + k * (ca * 0.35)) + '" cy="' + (ky + 13) + '" rx="' + f(ca * (gb + 0.05)) + '" ry="' + f(9 + m * 2) + '"/>';
+    o += '<ellipse class="mn-f" cx="' + f(ax + k * 3) + '" cy="' + (ay + 3) + '" rx="7" ry="3.2"/>';
+    return o;
+  }
+  s += '<g class="mn-c" stroke-linecap="round" fill="none">' + lado(-1) + lado(1) + '</g>';
+  /* tronco: en V, más marcada cuanto más músculo */
+  var lat = sh + 3 * m;
+  s += '<path class="mn-f" d="M' + f(c - nk) + ' ' + f(ty - 8) +
+    'C' + f(c - nk - tr * 2) + ' ' + f(ty - 4) + ' ' + f(c - sh - 1) + ' ' + f(ty - 3) + ' ' + f(c - sh) + ' ' + f(ty + 4) +
+    'C' + f(c - lat) + ' ' + f(ty + 20) + ' ' + f(c - wa - 1) + ' ' + f(ty + 40) + ' ' + f(c - wa) + ' 96' +
+    'L' + f(c - hp) + ' 112L' + f(c + hp) + ' 112L' + f(c + wa) + ' 96' +
+    'C' + f(c + wa + 1) + ' ' + f(ty + 40) + ' ' + f(c + lat) + ' ' + f(ty + 20) + ' ' + f(c + sh) + ' ' + f(ty + 4) +
+    'C' + f(c + sh + 1) + ' ' + f(ty - 3) + ' ' + f(c + nk + tr * 2) + ' ' + f(ty - 4) + ' ' + f(c + nk) + ' ' + f(ty - 8) + 'Z"/>';
+  /* cuello y cabeza */
+  s += '<rect class="mn-f" x="' + f(c - nk) + '" y="' + f(ty - 16) + '" width="' + f(nk * 2) + '" height="12" rx="2"/>';
+  s += '<circle class="mn-f" cx="' + c + '" cy="' + f(ty - 25) + '" r="11"/>';
+  /* calzón */
+  s += '<path class="mn-s" d="M' + f(c - wa - 0.6) + ' 99L' + f(c + wa + 0.6) + ' 99L' + f(c + hp + 1) + ' 113L' + f(c + 3) + ' 118L' + c + ' 112L' + f(c - 3) + ' 118L' + f(c - hp - 1) + ' 113Z"/>';
+  /* detalle muscular */
+  var d = '';
+  if(m >= 0.3){                                       /* pectorales */
+    var pw = sh * 0.78, py = ty + 13 + 3 * m;
+    d += '<path d="M' + f(c - pw) + ' ' + f(py - 4) + 'Q' + f(c - pw * 0.5) + ' ' + f(py + 5) + ' ' + c + ' ' + f(py) +
+         'Q' + f(c + pw * 0.5) + ' ' + f(py + 5) + ' ' + f(c + pw) + ' ' + f(py - 4) + '"/>';
+    d += '<path d="M' + c + ' ' + f(ty + 2) + 'L' + c + ' ' + f(py) + '"/>';
+  }
+  if(m >= 0.5){                                       /* abdominales */
+    var ay0 = ty + 26 + 3 * m, aw = 4 + 2 * m;
+    d += '<path d="M' + c + ' ' + f(ay0 - 3) + 'L' + c + ' 95"/>';
+    for(var i = 0; i < 3; i++){
+      var yy = ay0 + i * 8;
+      d += '<path d="M' + f(c - aw) + ' ' + f(yy) + 'L' + f(c - 1.5) + ' ' + f(yy + 1) + 'M' + f(c + 1.5) + ' ' + f(yy + 1) + 'L' + f(c + aw) + ' ' + f(yy) + '"/>';
+    }
+  }
+  if(m >= 0.65){                                       /* separación del cuádriceps */
+    [-1, 1].forEach(function(k){
+      var qx = c + k * (hp - th * 0.4);
+      d += '<path d="M' + f(qx + k * 1) + ' 120Q' + f(qx - k * 2) + ' 132 ' + f(qx - k * 1) + ' 141"/>';
+    });
+  }
+  if(d) s += '<g class="mn-d" fill="none" stroke-linecap="round">' + d + '</g>';
+  /* los dioses llevan laurel; el último, además, un halo */
+  if(op.halo) s = '<circle class="mn-h" cx="' + c + '" cy="' + f(ty - 25) + '" r="20"/>' + s;
+  if(op.laurel){
+    var hy = ty - 27, L = '';
+    [-1, 1].forEach(function(k){
+      for(var j = 0; j < 4; j++){
+        var an = (200 - j * 28) * Math.PI / 180, lx = c + k * Math.cos(an) * -12.5, ly = hy - Math.sin(an) * 12.5;
+        L += '<ellipse cx="' + f(lx) + '" cy="' + f(ly) + '" rx="1.9" ry="3.6" transform="rotate(' + f(k * (j * 28 - 20)) + ' ' + f(lx) + ' ' + f(ly) + ')"/>';
+      }
+    });
+    s += '<g class="mn-l">' + L + '</g>';
+  }
+  return '<svg class="mn ' + (cls || '') + '" viewBox="0 0 120 194" aria-hidden="true" focusable="false">' + s + '</svg>';
+}
+
+/* el monigote de cada rango: cuanto más alto, más músculo. Los dioses
+   (desde Dios del Olimpo) llevan laurel y el último, halo. Si algún día hay
+   foto (IMAGENES.md, apartado 10), se apunta en RANGO_FOTO, p. ej. {r25:1},
+   y sale img/rangos/r25.webp en su lugar */
+var RANGO_FOTO = {};
+function monigoteRango(x, cls){
+  var i = RANGOS.indexOf(x), id = "r" + x.n;
+  if(RANGO_FOTO[id]) return '<img class="rfoto ' + cls + '" src="img/rangos/' + id + '.webp" alt="" loading="lazy">';
+  return monigote(Math.pow(i / (RANGOS.length - 1), 0.85), cls, {laurel:x.n >= 185, halo:i === RANGOS.length - 1});
+}
 function rangoDe(pts){
   var r = RANGOS[0], sig = null;
   RANGOS.forEach(function(x, i){ if(pts >= x.n){ r = x; sig = RANGOS[i + 1] || null; } });
@@ -3224,10 +3372,10 @@ function vRango(){
   var pu = puntuacion(), rg = rangoDe(pu.puntos), r = rg.r, sig = rg.sig;
   var yo = comDatos && !comDatos.err ? comDatos.rank.filter(function(x){ return x.yo; })[0] : null;
   var h = '<div class="sect"><div class="eyebrow">Tu puntuación' + info("puntos") + '</div><div class="card">' +
-    '<div class="rango">' + (r.id ? logroImg(r.id, "rango-img") : '') +
+    '<div class="rango">' + monigoteRango(r, "rango-mn") +
     '<div class="rango-t"><small>Tu rango</small><b>' + esc(r.t) + '</b>' +
     (yo ? '<span>' + yo.pos + '.º de ' + comDatos.rank.length + ' en la comunidad</span>' : '') + '</div>' +
-    '<div class="com-pts">' + pu.puntos + '<small>de 100</small></div></div>';
+    '<div class="com-pts">' + pu.puntos + '<small>puntos</small></div></div>';
   if(sig){
     var tramo = (pu.puntos - r.n) / (sig.n - r.n) * 100;
     h += '<div class="rango-bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, tramo)).toFixed(0) + '%"></i></div>' +
@@ -3242,6 +3390,11 @@ function vRango(){
     (pu.n ? 'Fuerza: tus teóricos de ' + pu.n + ' básico' + (pu.n > 1 ? 's' : '') + ' suman ' + nf(redondea(pu.suma)) +
       ' kg, ' + nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + ' veces tu peso.'
       : 'Fuerza: todavía no hay series apuntadas en los últimos 90 días.') + '</p>';
+  h += '<details class="fold" style="margin-top:12px"><summary>Los ' + RANGOS.length + ' rangos</summary><div class="in"><div class="rangos">' +
+    RANGOS.map(function(x){
+      return '<div class="' + (x === r ? 'yo' : (pu.puntos < x.n ? 'off' : '')) + '">' + monigoteRango(x, "") +
+        '<b>' + esc(x.t) + '</b>' + (x.n ? x.n + ' puntos' : 'desde 0') + '</div>';
+    }).join("") + '</div></div></details>';
   return h + '</div></div>';
 }
 
@@ -3313,7 +3466,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
     '<div class="kpis">' +
       '<div class="kpi"><b>' + r + '</b><small>semanas seguidas</small></div>' +
       '<div class="kpi"><b>' + tot + '</b><small>sesiones</small></div>' +
-      '<div class="kpi"><b>' + puntuacion().puntos + '</b><small>de 100</small></div>' +
+      '<div class="kpi"><b>' + puntuacion().puntos + '</b><small>puntos</small></div>' +
     '</div>' +
     (extra.salvada ? '<div class="avisofel">Has gastado un escudo para salvar la semana pasada. ' +
       'Te ' + (state.escudos === 1 ? "queda 1" : "quedan " + state.escudos) + '.</div>' : '') +
