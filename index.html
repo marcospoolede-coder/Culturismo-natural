@@ -232,7 +232,6 @@
   .ex-foto img{width:200%; height:100%; max-width:none; object-fit:cover; justify-self:end}
   .ex-foto svg{width:22px; height:22px; stroke:var(--ink-3); fill:none; stroke-width:2; stroke-linecap:round}
   .ex-fotos{flex:0 0 auto; display:grid; gap:4px}
-  .ex-name small{display:block; font-size:12.5px; font-weight:700; color:var(--deload-ink)}
   .ex-name{font-weight:800; font-size:16.5px; line-height:1.25; flex:1 1 auto; min-width:0}
   .ex.done .ex-name::before{content:""; display:inline-block; width:16px; height:16px; margin-right:6px; vertical-align:-2px;
         border-radius:50%; background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -361,8 +360,6 @@
                 color:var(--ink-3)}
   .altop.on{border-color:var(--accent); background:var(--accent-soft)}
   .altop.on .alton{color:var(--accent)}
-  .altmark{font-style:normal; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
-           color:var(--accent); background:var(--accent-soft); border-radius:5px; padding:1px 5px; vertical-align:2px}
   .jej{border-top:1px solid var(--line); padding-top:10px; margin-top:10px}
 
   /* jump set por vueltas */
@@ -965,7 +962,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 20:15";
+var VERSION = "24 de diciembre de 2026, 20:30";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1951,7 +1948,7 @@ function exAbierto(k, hecho, pend){ return exAb[k] === 2 || (exAb[k] === 1 && (!
 /* la foto de la cabecera. Cada foto lleva dos momentos: aquí solo cabe el segundo */
 function miniEj(e){
   var ft = fotoDe(e);
-  return '<span class="ex-foto">' + (ft ? '<img src="img/' + ft + '.webp" alt="" decoding="async">'
+  return '<span class="ex-foto">' + (ft ? '<img src="img/' + ft + '.webp" alt="">'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>') + '</span>';
 }
 
@@ -1974,8 +1971,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
   var h = '<div class="ex js-bloque' + (done ? " done" : "") + (lock ? " lock" : "") + '">' +
     '<button class="ex-head" data-open="js' + ini + '">' +
     '<span class="ex-fotos">' + ejs.slice(0, 2).map(function(q){ return miniEj(q.e); }).join("") + '</span>' +
-    '<span class="ex-name"><small>Jump set</small>' + esc(titulo) + '</span>' +
-    '<span class="ex-load"><b>' + vueltas + '</b><small>vueltas</small></span></button>';
+    '<span class="ex-name">' + esc(titulo) + '</span></button>';
 
   if(lock){
     h += '<div class="ex-body"' + (abierto ? '' : ' hidden') + '><p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
@@ -2004,7 +2000,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
       var manual = state.pesos[nombreEj(q.e)];
       h += '<button class="jchip' + (marcada ? " on" : "") + '" data-set="' + q.i + ',' + v + '">' +
         '<span class="jn">' + (orden + 1) + '</span>' +
-        '<span class="jt">' + esc(nombreEj(q.e)) + (esAlt(q.e) ? ' <i class="altmark">alt</i>' : '') + '</span>' +
+        '<span class="jt">' + esc(nombreEj(q.e)) + '</span>' +
         '<span class="jr"><b>' + x.reps + '</b> reps' +
         (x.kg ? ", " + nf(x.kg) + " kg" : (manual ? ", " + nf(manual) + " kg" : "")) + '</span>' +
         '</button>';
@@ -2043,8 +2039,7 @@ function previoHTML(empezado){
   PREVIO.forEach(function(_, k){ if(pv[k]) n++; });
   var todo = n === PREVIO.length || sesion.prevNo;
   var h = '<div class="sect"><details class="fold cardf">' +
-    '<summary>Movilidad, 5 min<span class="chip' + (todo ? " ok" : "") + '" style="margin-left:6px">' +
-    (sesion.prevNo && n < PREVIO.length ? "saltada" : n + " de " + PREVIO.length) + '</span></summary>' +
+    '<summary>Movilidad, 5 min' + (todo ? '<span class="chip ok">' + (n === PREVIO.length ? "hecha" : "saltada") + '</span>' : '') + '</summary>' +
     '<div class="in"><div class="previo">';
   PREVIO.forEach(function(e, k){
     h += '<div class="pv' + (pv[k] ? " on" : "") + '">' +
@@ -2121,13 +2116,11 @@ function vHoy(){
     var carga = kg ? nf(kg) + (c[c.length - 1].kg !== kg ? " a " + nf(c[c.length - 1].kg) : "") + " kg"
                    : (manual ? nf(manual) + " kg" : "a tu peso");
     if(e.bw && kg) carga = "+" + nf(Math.max(0, kg - pesoCorp())) + " kg";
-    var esquema = esBasico(e) ? c.length + " x " + c.map(function(x){ return x.reps; }).join("-")
-                              : c.length + " al fallo";
     h += '<div class="ex' + (done ? " done" : "") + (lock ? " lock" : "") + '" data-ex="' + i + '">' +
       '<button class="ex-head" data-open="' + i + '" aria-label="' + esc(nombreEj(e)) + (lock ? ', bloqueado hasta terminar el anterior' : '') + '">' + miniEj(e) +
-      '<span class="ex-name">' + esc(nombreEj(e)) + (esAlt(e) ? ' <i class="altmark">alt</i>' : '') + '</span>' +
+      '<span class="ex-name">' + esc(nombreEj(e)) + '</span>' +
       (lock ? '<svg class="exico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '') +
-      '<span class="ex-load"><b>' + esc(carga) + '</b><small>' + esquema + '</small></span></button>';
+      '<span class="ex-load"><b>' + esc(carga) + '</b></span></button>';
     if(lock){ h += '<div class="ex-body"' + (ab ? '' : ' hidden') + '>' + vistaPrevia(p, e, c) + LOCKMSG + '</div></div>'; return; }
 
     h += '<div class="ex-body"' + (ab ? "" : " hidden") + '>';
