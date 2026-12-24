@@ -183,8 +183,13 @@
   .flag .act span{color:var(--surface)}
 
   /* ---------- la tarjeta del entreno ---------- */
-  .today{background:var(--fill); color:#fff; border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:10px;
-         box-shadow:var(--shadow)}
+  .today{background:var(--fill); color:#fff; border-radius:20px; box-shadow:var(--shadow)}
+  .today > summary{list-style:none; cursor:pointer; padding:16px; display:grid; gap:10px; position:relative}
+  .today > summary::-webkit-details-marker{display:none}
+  .today > summary::after{content:""; position:absolute; right:20px; top:24px; width:9px; height:9px;
+         border-right:2px solid #fff; border-bottom:2px solid #fff; transform:rotate(45deg); transition:transform .2s ease}
+  .today[open] > summary::after{transform:rotate(-135deg); top:28px}
+  .today > .in{padding:0 16px 16px; display:flex; flex-direction:column; gap:10px}
   .today .sub{font-size:13.5px; opacity:.85; font-weight:600}
   .today h2{font-family:var(--f-marca); font-size:28px; letter-spacing:.06em; font-weight:700; line-height:1.05}
   .today .chips .chip{background:rgba(255,255,255,.16); color:#fff}
@@ -223,10 +228,11 @@
   .ex-body .lockmsg{display:flex; align-items:center; gap:8px; margin-top:12px; padding:10px 12px; border-radius:12px;
        background:var(--surface-2); font-size:13.5px; font-weight:700; color:var(--ink-2)}
   .ex-body .lockmsg svg{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; flex:0 0 auto}
-  .tag{flex:0 0 auto; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:800;
-       padding:3px 7px; border-radius:7px; background:var(--surface-2); color:var(--ink-2)}
-  .tag.b{background:var(--accent-soft); color:var(--accent)}
-  .tag.js{background:var(--deload-soft); color:var(--deload-ink)}
+  .ex-foto{flex:0 0 auto; width:63px; height:42px; border-radius:9px; overflow:hidden; background:var(--surface-2); display:grid; place-items:center}
+  .ex-foto img{width:200%; height:100%; max-width:none; object-fit:cover; justify-self:end}
+  .ex-foto svg{width:22px; height:22px; stroke:var(--ink-3); fill:none; stroke-width:2; stroke-linecap:round}
+  .ex-fotos{flex:0 0 auto; display:grid; gap:4px}
+  .ex-name small{display:block; font-size:12.5px; font-weight:700; color:var(--deload-ink)}
   .ex-name{font-weight:800; font-size:16.5px; line-height:1.25; flex:1 1 auto; min-width:0}
   .ex.done .ex-name::before{content:""; display:inline-block; width:16px; height:16px; margin-right:6px; vertical-align:-2px;
         border-radius:50%; background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -959,7 +965,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 19:35";
+var VERSION = "24 de diciembre de 2026, 20:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1228,6 +1234,7 @@ function aplicaSesion(ses){
     });
   }else{
     cuenta.sync = "local"; cuenta.nombre = ""; acceso = null;
+    nOlvida();
     render();
   }
 }
@@ -1923,6 +1930,31 @@ function panelAlt(e, i){
   return h + '</div>';
 }
 
+/* qué ejercicios de Hoy están abiertos. 1: abierto para hacerlo, se cierra solo al
+   terminarlo. 2: lo has abierto ya hecho, para mirarlo. Al entrar, todos cerrados;
+   si terminas uno que tenías abierto, se abre el siguiente. */
+var exAb = {}, exAct = null, exSes = "";
+function claveEx(lista, i){
+  if(i < 0) return "";
+  if(!lista[i].js) return String(i);
+  while(i > 0 && lista[i - 1].js) i--;
+  return "js" + i;
+}
+function sigueEx(lista, act, ses){
+  var k = claveEx(lista, act);
+  if(exSes !== ses){ exAb = {}; exSes = ses; }
+  else if(k && exAct && k !== exAct && exAb[exAct] === 1) exAb[k] = 1;
+  exAct = k;
+}
+/* con rest pause pendiente sigue abierto aunque esté hecho: ahí se apuntan esas reps */
+function exAbierto(k, hecho, pend){ return exAb[k] === 2 || (exAb[k] === 1 && (!hecho || !!pend)); }
+/* la foto de la cabecera. Cada foto lleva dos momentos: aquí solo cabe el segundo */
+function miniEj(e){
+  var ft = fotoDe(e);
+  return '<span class="ex-foto">' + (ft ? '<img src="img/' + ft + '.webp" alt="" decoding="async">'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>') + '</span>';
+}
+
 function bloqueJS(p, f, lista, ini, fin, act){
   var ejs = [], i;
   for(i = ini; i <= fin; i++) ejs.push({e:lista[i], i:i, c:cargas(p, lista[i])});
@@ -1932,8 +1964,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
 
   var done = ejs.every(function(q){ return exHecho(p, q.e, q.i); });
   var lock = bloqueado(p, lista, ini);
-  var abierto = false;
-  ejs.forEach(function(q){ if(q.i === act) abierto = true; });
+  var abierto = exAbierto("js" + ini, done);
 
   var nombres = ejs.map(function(q){ return nombreEj(q.e); });
   var titulo = nombres.length > 1
@@ -1942,12 +1973,12 @@ function bloqueJS(p, f, lista, ini, fin, act){
 
   var h = '<div class="ex js-bloque' + (done ? " done" : "") + (lock ? " lock" : "") + '">' +
     '<button class="ex-head" data-open="js' + ini + '">' +
-    '<span class="tag js">jump set</span>' +
-    '<span class="ex-name">' + esc(titulo) + '</span>' +
+    '<span class="ex-fotos">' + ejs.slice(0, 2).map(function(q){ return miniEj(q.e); }).join("") + '</span>' +
+    '<span class="ex-name"><small>Jump set</small>' + esc(titulo) + '</span>' +
     '<span class="ex-load"><b>' + vueltas + '</b><small>vueltas</small></span></button>';
 
   if(lock){
-    h += '<div class="ex-body" hidden><p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
+    h += '<div class="ex-body"' + (abierto ? '' : ' hidden') + '><p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
     ejs.forEach(function(q){
       var k = kgVista(q.e, q.c[0], state.pesos[nombreEj(q.e)]);
       h += loopHTML(q.e, '<b>' + esc(nombreEj(q.e)) + '</b><br>' + q.c.length + ' series de ' + q.c[0].reps + ' reps' + (k ? ', ' + k : ''));
@@ -1956,7 +1987,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
     return h;
   }
 
-  h += '<div class="ex-body"' + (done || !abierto ? " hidden" : "") + '>';
+  h += '<div class="ex-body"' + (abierto ? "" : " hidden") + '>';
   h += '<p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
 
   for(var v = 0; v < vueltas; v++){
@@ -2040,17 +2071,17 @@ function vHoy(){
   var empezado = nh > 0 || Object.keys(sesion.log || {}).length > 0 || Object.keys(sesion.sets || {}).length > 0;
 
   var h = bannerInstalar() + primerosPasos() + avisos(p);
-  h += '<div class="sect"><div class="today">' +
+  h += '<div class="sect"><details class="today" data-ab="today"' + (socAb.today ? ' open' : '') + '><summary>' +
+    '<h2>Entreno ' + L + '</h2>' +
+    '<div class="prog"><div class="prog-t"><i style="width:' + Math.round(nh / lista.length * 100) + '%"></i></div>' +
+    '<span>' + nh + ' de ' + lista.length + '</span></div></summary><div class="in">' +
     '<span class="sub">' + esc(f.n) + ', semana ' + (p.s + 1) + ' de ' + f.sem +
     ', sesión ' + (p.e + 1) + ' de ' + porSemana(f) + '</span>' +
-    '<h2>Entreno ' + L + '</h2>' +
     '<div class="chips"><span class="chip">~' + enHoras(duracion(p, lista)) + '</span>' +
     '<span class="chip">' + lista.length + ' ejercicios</span>' +
     '<span class="chip' + (toca ? "" : " no") + '">' +
     (toca ? "Hoy toca" : "Hoy descansas, toca el " + NOMBREDIA[proximoDia()]) + '</span>' +
-    (sigT ? '<span class="chip">Siguiente: ' + esc(sigT) + '</span>' : '') + '</div>' +
-    '<div class="prog"><div class="prog-t"><i style="width:' + Math.round(nh / lista.length * 100) + '%"></i></div>' +
-    '<span>' + nh + ' de ' + lista.length + '</span></div>';
+    (sigT ? '<span class="chip">Siguiente: ' + esc(sigT) + '</span>' : '') + '</div>';
   if(f.tipo === "fuerza"){
     var w = FUERZA_SEM[Math.min(p.s, 6)];
     /* la intensidad y el coeficiente no se enseñan de golpe: van en la i */
@@ -2064,11 +2095,12 @@ function vHoy(){
   if(state.ejemplo){
     h += '<div class="banner"><b>Ejemplo</b><span>Estos pesos no son tuyos: mete tus marcas.</span></div>';
   }
-  h += '</div></div>';
+  h += '</div></details></div>';
 
   h += previoHTML(empezado);
 
   var act = activo(p, lista);
+  sigueEx(lista, act, clave);
   h += '<div class="sect"><div class="eyebrow">La sesión</div>';
 
   for(var i = 0; i < lista.length; i++){
@@ -2084,7 +2116,7 @@ function vHoy(){
     (function(e, i){
     var c = cargas(p, e), sets = sesion.sets[i] || [];
     var done = exHecho(p, e, i), lock = bloqueado(p, lista, i);
-    var tag = e.t === "b" ? '<span class="tag b">básico</span>' : '<span class="tag">complem.</span>';
+    var ab = exAbierto(i, done, !!(f.rp && esBasico(e) && done && !(apunte(i, c.length - 1) || {}).rp2));
     var kg = c[0].kg, manual = state.pesos[nombreEj(e)];
     var carga = kg ? nf(kg) + (c[c.length - 1].kg !== kg ? " a " + nf(c[c.length - 1].kg) : "") + " kg"
                    : (manual ? nf(manual) + " kg" : "a tu peso");
@@ -2092,15 +2124,13 @@ function vHoy(){
     var esquema = esBasico(e) ? c.length + " x " + c.map(function(x){ return x.reps; }).join("-")
                               : c.length + " al fallo";
     h += '<div class="ex' + (done ? " done" : "") + (lock ? " lock" : "") + '" data-ex="' + i + '">' +
-      '<button class="ex-head" data-open="' + i + '" aria-label="' + esc(nombreEj(e)) + (lock ? ', bloqueado hasta terminar el anterior' : '') + '">' + tag +
+      '<button class="ex-head" data-open="' + i + '" aria-label="' + esc(nombreEj(e)) + (lock ? ', bloqueado hasta terminar el anterior' : '') + '">' + miniEj(e) +
       '<span class="ex-name">' + esc(nombreEj(e)) + (esAlt(e) ? ' <i class="altmark">alt</i>' : '') + '</span>' +
       (lock ? '<svg class="exico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>' : '') +
       '<span class="ex-load"><b>' + esc(carga) + '</b><small>' + esquema + '</small></span></button>';
-    if(lock){ h += '<div class="ex-body" hidden>' + vistaPrevia(p, e, c) + LOCKMSG + '</div></div>'; return; }
+    if(lock){ h += '<div class="ex-body"' + (ab ? '' : ' hidden') + '>' + vistaPrevia(p, e, c) + LOCKMSG + '</div></div>'; return; }
 
-    /* con rest pause pendiente el ejercicio sigue abierto: ahí se apuntan esas reps */
-    var rpPend = !!(f.rp && esBasico(e) && done && !(apunte(i, c.length - 1) || {}).rp2);
-    h += '<div class="ex-body"' + ((done && !rpPend) || (!done && i !== act) ? " hidden" : "") + '>';
+    h += '<div class="ex-body"' + (ab ? "" : " hidden") + '>';
 
     if(esBasico(e)){
       h += loopHTML(e, '<b>' + c.length + ' series</b> de ' + c.map(function(x){ return x.reps; }).join(", ") +
@@ -2496,7 +2526,7 @@ function vRM(){
   var p = state.pos, f = fase(p.f);
   var h = "";
   if(tocaTest(p)) h += avisos(p).replace(/<button class="act"[\s\S]*?<\/button>/g, "");
-  var hacer = state.ejemplo || tocaTest(p) || semanaPico(p), sube = 0, b = "";
+  var sube = 0, b = "";
 
   b += '<div class="rmgrid">' +
     '<span class="th">Ejercicio</span><span class="th n">Teórico' + info("teorico") + '</span><span class="th n">Tu marca</span>';
@@ -2521,19 +2551,19 @@ function vRM(){
   });
   b += '</div>';
   h += '<div class="sect plgs">' + plegado("rm", "Tus maximales" + info("maximal"),
-    sube ? '<span class="chip ok">' + sube + ' por subir</span>' : '', hacer, b);
+    sube ? '<span class="chip ok">' + sube + ' por subir</span>' : '', b);
 
-  h += plegado("calc", "Calculadora", "", false,
+  h += plegado("calc", "Calculadora", "",
     '<div class="calc">' +
     '<label class="campo-s"><span>Levantaste</span><div class="inw"><input id="cp" inputmode="decimal" value="100"><span class="u">kg</span></div></label>' +
     '<label class="campo-s"><span>Repeticiones</span><div class="inw"><input id="cr" inputmode="numeric" value="8"></div></label>' +
     '</div><div id="conv-out">' + convHTML(100, 8) + '</div>');
 
-  h += plegado("evo", "Evolución por ciclo", "", false, evoHTML());
+  h += plegado("evo", "Evolución por ciclo", "", evoHTML());
 
   var pend = f.test && !state.tests[f.id];
   var rmSel = state.rms.sentadilla || 125;
-  h += plegado("como", "Cómo buscar tu maximal", "", pend || tocaTest(p), guia([
+  h += plegado("como", "Cómo buscar tu maximal", "", guia([
       ["Ve descansado", "Un ejercicio por día. Nunca sentadilla y peso muerto juntos."],
       ["Calienta con la tabla", "Te dice qué peso poner en cada serie."],
       ["Sube de uno en uno", "Del 90% en adelante, una repetición y 2 minutos de descanso."],
@@ -2552,7 +2582,7 @@ function vRM(){
         '<td class="n">' + r[2] + '</td></tr>';
     });
   b += '</tbody></table></div>';
-  h += plegado("series", "Series del test", "", pend, b);
+  h += plegado("series", "Series del test", "", b);
   if(pend){
     h += '<button class="btn primary" style="margin-top:10px" id="test-ok">Test hecho, seguir con el plan</button>';
   }
@@ -2569,7 +2599,7 @@ function vRM(){
     b += '</tr>';
   });
   b += '</tbody></table></div>';
-  h += plegado("fuerza", "Pesos del bloque de fuerza", "", false, b) + '</div>';
+  h += plegado("fuerza", "Pesos del bloque de fuerza", "", b) + '</div>';
   view.innerHTML = h;
 }
 
@@ -2720,7 +2750,7 @@ function vCal(){
         '<span class="rachapill esc' + ((state.escudos || 0) > 0 ? " on" : "") + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>' +
         (state.escudos || 0) + (state.escudos === 1 ? " escudo" : " escudos") + '</span>' +
-        (state.ejemplo ? '' : '<button type="button" class="rachapill pts" data-go="soc" aria-label="Ver tu puntuación en Comunidad">' + fuegoPts(puntuacion().puntos) + ' puntos</button>') +
+        (state.ejemplo ? '' : '<button type="button" class="rachapill pts" data-go="soc" aria-label="Ver tu puntuación en Comunidad">' + fuegoPts(puntuacion().puntos) + '</button>') +
       '</div></div></div></div>';
 
   h += '<div class="sect"><div class="kpis">' +
@@ -2786,9 +2816,9 @@ function vCal(){
    pero cada palabra lleva una i al lado que la explica en dos frases. */
 var GLOSARIO = {
   puntos:    {t:"Puntuación de la comunidad",
-              d:"Empieza en 0 y no tiene techo: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100 y por encima sigue subiendo. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha; con 12 semanas seguidas llegas a 100 y cada semana más suma 2. Si fallas una semana sin escudo, la racha vuelve a 0. La llama cambia de color según subes: naranja, roja desde 70, azul desde 105 y violeta desde 185."},
+              d:"El 100 % es Inmortal, el rango más alto. La constancia cuenta un 60 % y la fuerza un 40 %. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha. Hacerlos todos con 12 semanas seguidas es un 40 %, y cada semana más suma. Si fallas una semana sin escudo, la racha vuelve a 0. Fuerza: lo que suman tus maximales teóricos de los seis básicos, de tus series de los últimos 90 días, entre tu peso. Levantar 12 veces tu peso es un 40 %. La llama cambia de color: naranja, roja desde el 28 %, azul desde el 42 % y violeta desde el 74 %."},
   clasif:    {t:"Clasificación",
-              d:"Va en porcentaje: el 100 % es Inmortal, el rango más alto, que son 250 puntos. Con 125 puntos sales con un 50 %."},
+              d:"El 100 % es Inmortal, el rango más alto."},
   compartir: {t:"Compartir",
               d:"Si compartes, los demás ven tu alias, tu porcentaje, tu rango y los logros que consigas desde ese día. Si no, sales como Anónimo, con tu porcentaje y tu rango."},
   compend:   {t:"Cuenta pendiente",
@@ -3060,26 +3090,26 @@ var LOGROS = [
   {id:"f_fin",n:"Hércules",           d:"Estrenar el cierre, con el pico de fuerza"},
   /* medallas de la puntuación de la comunidad (16 dic 2026): se miran al
      cerrar cada sesión. No llevan foto: se dibujan con su número (ver medallaSVG). */
-  {id:"p25",  n:"Efebo",              d:"Llegar a 25 puntos",  med:{t:"25", c:"bronce"}},
-  {id:"p40",  n:"Hoplita",            d:"Llegar a 40 puntos",  med:{t:"40", c:"bronce"}},
-  {id:"p55",  n:"Atleta de Olimpia",  d:"Llegar a 55 puntos",  med:{t:"55", c:"plata"}},
-  {id:"p70",  n:"Espartano",          d:"Llegar a 70 puntos",  med:{t:"70", c:"plata"}},
-  {id:"p85",  n:"Campeón olímpico",   d:"Llegar a 85 puntos",  med:{t:"85", c:"oro"}},
-  {id:"p95",  n:"Semidiós",           d:"Llegar a 95 puntos",  med:{t:"95", c:"oro"}},
+  {id:"p25",  n:"Efebo",              d:"Llegar al 10 %",  med:{t:"25", c:"bronce"}},
+  {id:"p40",  n:"Hoplita",            d:"Llegar al 16 %",  med:{t:"40", c:"bronce"}},
+  {id:"p55",  n:"Atleta de Olimpia",  d:"Llegar al 22 %",  med:{t:"55", c:"plata"}},
+  {id:"p70",  n:"Espartano",          d:"Llegar al 28 %",  med:{t:"70", c:"plata"}},
+  {id:"p85",  n:"Campeón olímpico",   d:"Llegar al 34 %",  med:{t:"85", c:"oro"}},
+  {id:"p95",  n:"Semidiós",           d:"Llegar al 38 %",  med:{t:"95", c:"oro"}},
   /* rangos por encima de Semidiós (24 dic 2026, Marcos) */
-  {id:"p105", n:"Héroe",              d:"Llegar a 105 puntos", med:{t:"105", c:"oro"}},
-  {id:"p115", n:"Argonauta",          d:"Llegar a 115 puntos", med:{t:"115", c:"oro"}},
-  {id:"p125", n:"Aquiles",            d:"Llegar a 125 puntos", med:{t:"125", c:"oro"}},
-  {id:"p140", n:"Heracles",           d:"Llegar a 140 puntos", med:{t:"140", c:"mito"}},
-  {id:"p155", n:"Titán",              d:"Llegar a 155 puntos", med:{t:"155", c:"mito"}},
-  {id:"p170", n:"Atlas",              d:"Llegar a 170 puntos", med:{t:"170", c:"mito"}},
-  {id:"p185", n:"Dios del Olimpo",    d:"Llegar a 185 puntos", med:{t:"185", c:"mito"}},
-  {id:"p200", n:"Ares",               d:"Llegar a 200 puntos", med:{t:"200", c:"olimpo"}},
-  {id:"p225", n:"Zeus",               d:"Llegar a 225 puntos", med:{t:"225", c:"olimpo"}},
-  {id:"p250", n:"Inmortal",           d:"Llegar a 250 puntos", med:{t:"250", c:"olimpo"}},
-  {id:"c100", n:"Como un reloj",      d:"Constancia de 100: todos los entrenos de 8 semanas y 12 de racha", med:{t:"C", c:"azul"}},
-  {id:"f75",  n:"Fuerza de titán",    d:"Fuerza de 75: tus seis básicos suman 9 veces tu peso", med:{t:"F", c:"azul"}},
-  {id:"sube10",n:"Remontada",         d:"Subir 10 puntos en 30 días", med:{t:"+10", c:"azul"}}
+  {id:"p105", n:"Héroe",              d:"Llegar al 42 %", med:{t:"105", c:"oro"}},
+  {id:"p115", n:"Argonauta",          d:"Llegar al 46 %", med:{t:"115", c:"oro"}},
+  {id:"p125", n:"Aquiles",            d:"Llegar al 50 %", med:{t:"125", c:"oro"}},
+  {id:"p140", n:"Heracles",           d:"Llegar al 56 %", med:{t:"140", c:"mito"}},
+  {id:"p155", n:"Titán",              d:"Llegar al 62 %", med:{t:"155", c:"mito"}},
+  {id:"p170", n:"Atlas",              d:"Llegar al 68 %", med:{t:"170", c:"mito"}},
+  {id:"p185", n:"Dios del Olimpo",    d:"Llegar al 74 %", med:{t:"185", c:"mito"}},
+  {id:"p200", n:"Ares",               d:"Llegar al 80 %", med:{t:"200", c:"olimpo"}},
+  {id:"p225", n:"Zeus",               d:"Llegar al 90 %", med:{t:"225", c:"olimpo"}},
+  {id:"p250", n:"Inmortal",           d:"Llegar al 100 %", med:{t:"250", c:"olimpo"}},
+  {id:"c100", n:"Como un reloj",      d:"Constancia del 40 %: todos los entrenos de 8 semanas y 12 de racha", med:{t:"C", c:"azul"}},
+  {id:"f75",  n:"Fuerza de titán",    d:"Fuerza del 30 %: tus seis básicos suman 9 veces tu peso", med:{t:"F", c:"azul"}},
+  {id:"sube10",n:"Remontada",         d:"Subir un 4 % en 30 días", med:{t:"+10", c:"azul"}}
 ];
 /* imagen de un logro: la foto de img/logros o, en las medallas de puntuación,
    una moneda dibujada con su número */
@@ -3435,17 +3465,17 @@ var FUEGO_A = "M32 2C36 17 55 27 56 49C57 67 46 78 32 78C18 78 7 67 8 49C8.500 3
 var FUEGO_B = "M33 20C36 31 50 39 50 55C50 68 42 76 32 76C22 76 14 68 14 55C14 46 20 42 23 34C25 39 27 41 30 43C32 35 32 28 33 20Z";
 var FUEGO_C = "M32 38C35 45 46 49 46 60C46 70 40 75 32 75C24 75 18 70 18 60C18 53 23 50 26 45C28 48 29 49 30 50C32 46 32 42 32 38Z";
 function fuego(pts, ancho){
-  var n = nivelFuego(pts), t = String(pts);
-  return '<svg class="fuego f' + n + '" viewBox="0 0 64 80" width="' + ancho + '" height="' + Math.round(ancho * 1.25) + '" role="img" aria-label="' + t + ' puntos">' +
+  var n = nivelFuego(pts), t = pctDe(pts) + '%';
+  return '<svg class="fuego f' + n + '" viewBox="0 0 64 80" width="' + ancho + '" height="' + Math.round(ancho * 1.25) + '" role="img" aria-label="' + t + '">' +
     '<ellipse class="fg-h" cx="32" cy="50" rx="37" ry="37"/>' +
     '<path class="fg-a" d="' + FUEGO_A + '"/><path class="fg-b" d="' + FUEGO_B + '"/><path class="fg-c" d="' + FUEGO_C + '"/>' +
     '<circle class="fg-s" cx="13" cy="24" r="1.700"/><circle class="fg-s" cx="49" cy="20" r="2"/><circle class="fg-s" cx="41" cy="9" r="1.400"/>' +
-    '<text x="32" y="' + (t.length > 2 ? 67 : 69) + '" font-size="' + (t.length > 2 ? 17 : 22) + '">' + t + '</text></svg>';
+    '<text x="32" y="' + (t.length > 3 ? 66 : 68) + '" font-size="' + (t.length > 3 ? 14 : t.length > 2 ? 18 : 21) + '">' + t + '</text></svg>';
 }
 /* la llama pequeña con el número al lado, para listas y píldoras */
-function fuegoPts(pts, txt){
+function fuegoPts(pts){
   return '<svg class="fuego mini f' + nivelFuego(pts) + '" viewBox="0 0 64 80" aria-hidden="true">' +
-    '<path class="fg-a" d="' + FUEGO_A + '"/><path class="fg-b" d="' + FUEGO_B + '"/><path class="fg-c" d="' + FUEGO_C + '"/></svg>' + (txt || pts);
+    '<path class="fg-a" d="' + FUEGO_A + '"/><path class="fg-b" d="' + FUEGO_B + '"/><path class="fg-c" d="' + FUEGO_C + '"/></svg>' + pctDe(pts) + ' %';
 }
 
 function vRango(){
@@ -3463,35 +3493,39 @@ function vRango(){
   if(sig){
     var tramo = (pu.puntos - r.n) / (sig.n - r.n) * 100;
     h += '<div class="rango-bar fg f' + nivelFuego(pu.puntos) + '" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, tramo)).toFixed(0) + '%"></i></div>' +
-      '<div class="rango-sig"><span>Siguiente: ' + esc(sig.t) + '</span><span>' + (sig.n - pu.puntos) + ' punto' + (sig.n - pu.puntos === 1 ? '' : 's') + '</span></div>';
+      '<div class="rango-sig"><span>Siguiente: ' + esc(sig.t) + '</span><span>' + pctDe(sig.n) + ' %</span></div>';
   }else{
     h += '<div class="rango-sig"><span>Rango más alto</span></div>';
   }
   /* de dónde sale cada parte: con tus cifras, en la i */
-  GLOSARIO.constancia = {t:"Constancia, " + pu.constancia,
+  GLOSARIO.constancia = {t:"Constancia, " + pctDe(pu.constancia) + " %",
     d:"Cuenta un 60 % de tu puntuación. Llevas " + pu.hechas + " de " + (meta() * COM_SEM) + " entrenos en las últimas 8 semanas y " +
       pu.racha + (pu.racha === 1 ? " semana seguida." : " semanas seguidas.")};
-  GLOSARIO.fuerzapts = {t:"Fuerza, " + pu.fuerza,
+  GLOSARIO.fuerzapts = {t:"Fuerza, " + pctDe(pu.fuerza) + " %",
     d:"Cuenta un 40 % de tu puntuación. " + (pu.n
       ? "Tus maximales teóricos de " + pu.n + " básico" + (pu.n > 1 ? "s" : "") + " suman " + nf(redondea(pu.suma)) + " kg, " +
         nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + " veces tu peso."
       : "Todavía no hay series apuntadas en los últimos 90 días.")};
-  h += '<div class="duo"><div><b>' + pu.constancia + '</b>Constancia' + info("constancia") + '</div>' +
-    '<div><b>' + pu.fuerza + '</b>Fuerza' + info("fuerzapts") + '</div></div>';
+  h += '<div class="duo"><div><b>' + pctDe(pu.constancia) + ' %</b>Constancia' + info("constancia") + '</div>' +
+    '<div><b>' + pctDe(pu.fuerza) + ' %</b>Fuerza' + info("fuerzapts") + '</div></div>';
   h += '<details class="fold" data-ab="rangos"' + (socAb.rangos ? ' open' : '') + '><summary>Los ' + RANGOS.length + ' rangos</summary><div class="in"><div class="rangos">' +
     RANGOS.map(function(x){
       return '<div class="' + (x === r ? 'yo' : (pu.puntos < x.n ? 'off' : '')) + '">' + monigoteRango(x, "") +
-        '<b>' + esc(x.t) + '</b>' + x.n + '</div>';
+        '<b>' + esc(x.t) + '</b>' + pctDe(x.n) + ' %</div>';
     }).join("") + '</div></div></details>';
   return h + '</div></div>';
 }
 
-/* qué desplegables (Comunidad, Comida y Marcas) están abiertos, para que no se cierren al repintar */
-var socAb = {rangos:0, muro:0, perfil:0, cajas:0, peso:0};
-/* un bloque plegado de Marcas. Recuerda si lo dejaste abierto; `abre` es cómo
-   sale la primera vez: solo abierto cuando hay algo que hacer ahí */
-function plegado(k, t, chip, abre, cuerpo){
-  var on = socAb[k] === undefined ? abre : socAb[k];
+/* qué desplegables (Hoy, Comunidad, Comida y Marcas) están abiertos, para que no se cierren al repintar */
+var socAb = {};
+/* al entrar en una pestaña, todo sale cerrado (24 dic 2026, Marcos). Lo que abras
+   sigue abierto mientras no cambies de pestaña */
+function entra(t){
+  tab = t; socAb = {}; exAb = {}; exAct = null; altAbierto = -1;
+}
+/* un bloque plegado de Marcas */
+function plegado(k, t, chip, cuerpo){
+  var on = socAb[k];
   return '<details class="fold cardf plg" data-ab="' + k + '"' + (on ? ' open' : '') + '><summary><span>' + t + '</span>' + (chip || '') +
     '</summary><div class="in">' + cuerpo + '</div></details>';
 }
@@ -3520,7 +3554,7 @@ function vComunidad(){
     top.forEach(function(x){
       h += '<div class="rm' + (x.yo ? ' com-tu' : '') + '"><div class="com-pos mono p' + x.pos + '">' + x.pos + '</div>' +
         '<div class="rm-n">' + (x.yo ? 'Tú' + (x.publico && x.alias ? ', ' + esc(x.alias) : '') : (x.publico ? esc(x.alias || "") : 'Anónimo')) +
-        '<small>' + esc(rangoDe(ptsDe(x.puntos)).r.t) + '</small></div><div class="mono com-n">' + fuegoPts(ptsDe(x.puntos), x.puntos + ' %') + '</div></div>';
+        '<small>' + esc(rangoDe(ptsDe(x.puntos)).r.t) + '</small></div><div class="mono com-n">' + fuegoPts(ptsDe(x.puntos)) + '</div></div>';
     });
     if(!top.length) h += '<div class="rm"><div class="rm-n">Aún no hay nadie</div></div>';
     h += '</div></div>';
@@ -3533,8 +3567,8 @@ function vComunidad(){
     }
   }
   var c = state.com || {}, falta = c.publico && !c.alias;
-  h += '<div class="sect"><details class="fold cardf" data-ab="perfil"' + (socAb.perfil || falta ? ' open' : '') + '><summary>Cómo te ven' +
-    '<span class="chip' + (comPublico() ? ' ok' : '') + '">' + (comPublico() ? esc(c.alias) : 'Anónimo') + '</span></summary><div class="in">' +
+  h += '<div class="sect"><details class="fold cardf" data-ab="perfil"' + (socAb.perfil ? ' open' : '') + '><summary>Cómo te ven' +
+    '<span class="chip' + (comPublico() ? ' ok' : '') + '">' + (comPublico() ? esc(c.alias) : falta ? 'Falta tu alias' : 'Anónimo') + '</span></summary><div class="in">' +
     '<div class="perfil"><label for="com-pub" style="flex:1">Compartir</label>' + info("compartir") +
     '<input id="com-pub" type="checkbox" role="switch" data-comp="1"' + (c.publico ? ' checked' : '') + '></div>' +
     '<div class="wfield"><label for="com-alias">Tu alias</label><input id="com-alias" data-alias="1" maxlength="24" value="' +
@@ -3581,7 +3615,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
     '<div class="kpis">' +
       '<div class="kpi"><b>' + r + '</b><small>semanas seguidas</small></div>' +
       '<div class="kpi"><b>' + tot + '</b><small>sesiones</small></div>' +
-      '<div class="kpi"><b>' + fuegoPts(puntuacion().puntos) + '</b><small>puntos</small></div>' +
+      '<div class="kpi"><b>' + fuegoPts(puntuacion().puntos) + '</b><small>puntuación</small></div>' +
     '</div>' +
     (extra.salvada ? '<div class="avisofel">Has gastado un escudo para salvar la semana pasada. ' +
       'Te ' + (state.escudos === 1 ? "queda 1" : "quedan " + state.escudos) + '.</div>' : '') +
@@ -3684,7 +3718,7 @@ function dibujoCom(cual){
      rojo    muy poco o demasiado
    Con tres semanas de pesos manda la báscula, porque el gasto de los relojes
    falla un 10 a 40 %. */
-var nut = {cargado:false, cargando:false, falta:false, plan:"gratis", comidas:[], gasto:[], pesos:[],
+var nut = {cargado:false, cargando:false, falta:false, fallo:false, plan:"gratis", comidas:[], gasto:[], pesos:[],
            integ:{}, aviso:"", sondeo:null, ultSync:0, vista:"", dia:null, mes:null, mom:null, gdia:null};
 
 function fISO(d){ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
@@ -3823,7 +3857,7 @@ function nDefQuita(k){ delete nDefs()[k]; save(); }
 function nSiguienteDia(f){ return fISO(new Date(new Date(f + "T12:00:00").getTime() + 864e5)); }
 /* apunta lo de siempre en las cajitas vacías cuya hora ya ha llegado */
 function nAplicaDefectos(){
-  if(nut.aplicando || nut.falta || !nube || !sesionNube || !aprobado()) return Promise.resolve();
+  if(nut.aplicando || nut.falta || !nut.fresco || !nube || !sesionNube || !aprobado()) return Promise.resolve();
   var defs = (state.nutri || {}).defecto || {}, hoy = nHoy(), ahora = nHora(), filas = [], cambio = false;
   Object.keys(defs).forEach(function(k){
     var d = nDefDe(k); if(!d) return;
@@ -4006,20 +4040,31 @@ function nCarga(forzar){
   /* si ya se está cargando, se espera a esa misma carga. Devolver aquí una promesa
      resuelta hacía que cada repintado pidiera otro, sin fin, y congelaba la app */
   if(nut.cargando) return nut.carga;
-  nut.cargando = true;
-  var u = sesionNube.user.id;
-  return nut.carga = Promise.all([
+  nut.cargando = true; nut.fallo = false;
+  var u = sesionNube.user.id, desde = new Date(Date.now() - 5000).toISOString();
+  /* si en 12 segundos no contesta, se deja de esperar y se ofrece reintentar */
+  var limite = new Promise(function(_, no){ setTimeout(no, 12000); });
+  return nut.carga = Promise.race([limite, Promise.all([
     nube.rpc("mi_plan"),
     nube.from("comidas").select("*").gte("fecha", nDia(N_HIST)).order("creado", {ascending:true}),
     nube.from("gasto_diario").select("*").gte("fecha", nDia(N_HIST)),
     nube.from("peso_corporal").select("fecha,kg,fuente").gte("fecha", nDia(41)).order("fecha", {ascending:true}),
     nube.from("integraciones").select("proveedor,token,ultima_sync,detalle").eq("user_id", u)
-  ]).then(function(r){
-    nut.cargando = false; nut.cargado = true;
-    if(r[1].error){ nut.falta = true; return; }
-    nut.falta = false;
+  ])]).then(function(r){
+    nut.cargando = false;
+    if(r[1].error){
+      if(/42P01|PGRST205/.test(r[1].error.code || "")){ nut.falta = true; nut.cargado = true; }
+      else nut.fallo = true;
+      return;
+    }
+    /* con la copia del móvil no se apunta nada solo: podría duplicarse */
+    nut.falta = false; nut.cargado = true; nut.fresco = true;
     nut.plan = (r[0] && !r[0].error && r[0].data) ? r[0].data : "gratis";
+    /* lo apuntado mientras se cargaba no se pierde de la pantalla */
+    var ya = {}, nuevas = nut.comidas.filter(function(c){ return c.creado > desde; });
     nut.comidas = r[1].data || [];
+    nut.comidas.forEach(function(c){ ya[c.id] = 1; });
+    nuevas.forEach(function(c){ if(!ya[c.id]) nut.comidas.push(c); });
     nut.gasto = r[2].data || [];
     nut.pesos = r[3].data || [];
     nut.integ = {};
@@ -4027,9 +4072,33 @@ function nCarga(forzar){
     nSondea();
     nAplicaDefectos().then(nPinta);
     if(nut.integ.whoop && (forzar || Date.now() - nut.ultSync > 30 * 60000)) nSyncWhoop();
-  })["catch"](function(){ nut.cargando = false; nut.cargado = true; });
+  })["catch"](function(){ nut.cargando = false; nut.fallo = true; });
 }
-function nPinta(){ if(tab === "com") render(); }
+function nPinta(){ nGuardaCopia(); if(tab === "com") render(); }
+/* la última carga se guarda en el móvil: Comida sale al momento y se pone al día por detrás */
+var NCOPIA = "cuaderno-comidas";
+function nGuardaCopia(){
+  if(!nut.cargado || nut.falta || !sesionNube) return;
+  try{ localStorage.setItem(NCOPIA, JSON.stringify({u:sesionNube.user.id, plan:nut.plan, comidas:nut.comidas,
+    gasto:nut.gasto, pesos:nut.pesos, integ:nut.integ})); }catch(e){}
+}
+function nLeeCopia(){
+  try{
+    var c = JSON.parse(localStorage.getItem(NCOPIA) || "null");
+    if(!c || c.u !== sesionNube.user.id) return false;
+    nut.plan = c.plan; nut.comidas = c.comidas || []; nut.gasto = c.gasto || []; nut.pesos = c.pesos || []; nut.integ = c.integ || {};
+    return nut.cargado = true;
+  }catch(e){ return false; }
+}
+/* al salir de la cuenta no queda nada de comidas en el móvil */
+function nOlvida(){
+  nut.cargado = false; nut.fresco = false; nut.fallo = false; nut.comidas = []; nut.gasto = []; nut.pesos = []; nut.integ = {}; pesoNube = null;
+  try{ localStorage.removeItem(NCOPIA); }catch(e){}
+}
+/* al volver a la app, si la última carga falló, se prueba otra vez sola */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && nut.fallo){ nut.fallo = false; nCarga().then(nPinta); }
+});
 /* mientras haya comidas calculándose, se mira cada 8 segundos */
 function nSondea(){
   clearTimeout(nut.sondeo);
@@ -4067,7 +4136,10 @@ function nutHTML(){
     return '<div class="sect"><div class="card nut"><b>Registro de comidas</b>' +
       '<p class="expl">Se activa al aprobarse tu cuenta.</p></div></div>';
   }
-  if(!nut.cargado){ if(!nut.cargando) nCarga().then(nPinta); return '<div class="sect"><div class="card nut"><p class="expl" style="margin:0">Cargando tus comidas…</p></div></div>'; }
+  if(!nut.cargado && !nut.cargando && !nut.fallo){ nLeeCopia(); nCarga().then(nPinta); }
+  if(!nut.cargado && nut.fallo) return '<div class="sect"><div class="card nut"><b>No se han podido cargar tus comidas</b>' +
+    '<button class="btn primary" style="margin-top:12px" data-n="reintenta">Reintentar</button></div></div>';
+  if(!nut.cargado){ return '<div class="sect"><div class="card nut"><p class="expl" style="margin:0">Cargando tus comidas…</p></div></div>'; }
   if(nut.falta) return '<div class="sect"><div class="card nut"><b>Registro de comidas</b><p class="expl">Se está activando. Vuelve en un rato.</p></div></div>';
 
   var h = '<div class="sect">';
@@ -4534,6 +4606,7 @@ document.addEventListener("click", function(ev){
   var el = ev.target.closest("[data-n]");
   if(el){
     var q = el.dataset.n;
+    if(q === "reintenta"){ nut.fallo = false; render(); return; }
     if(q === "foto"){ var f = document.getElementById("n-file"); if(f) f.click(); }
     else if(q === "texto") nAbreTexto();
     else if(q === "mano") nAbreMano();
@@ -4717,7 +4790,7 @@ function comidaCicloHTML(kg){
   var pcMin = Math.round(kg * 0.4), pcMax = Math.round(kg * 0.55);
   var GIMG = {1:"base", 2:"volumen", 3:"mas_peso", 4:"fuerza", 5:"descarga"};
   function bloque(k, t, items){
-    return '<details class="fold"' + (cur === k ? ' open' : '') + '><summary>' + t +
+    return '<details class="fold"><summary>' + t +
       (cur === k ? '<span class="chip" style="margin-left:auto">Ahora</span>' : '') + '</summary><div class="in">' +
       (GIMG[k] ? '<img class="ilu-169" src="img/guia/' + GIMG[k] + '.webp" alt="" loading="lazy">' : '') + '<ul>' +
       items.map(function(x){ return '<li>' + x + '</li>'; }).join("") + '</ul></div></details>';
@@ -5391,11 +5464,16 @@ document.addEventListener("click", function(ev){
   }
   if((el = ev.target.closest("[data-open]"))){
     var bd = el.parentElement.querySelector(".ex-body");
-    if(bd) bd.hidden = !bd.hidden;
+    if(bd){
+      bd.hidden = !bd.hidden;
+      exAb[el.dataset.open] = bd.hidden ? 0 : el.parentElement.classList.contains("done") ? 2 : 1;
+    }
     return;
   }
   if((el = ev.target.closest("[data-go]"))){
-    tab = el.dataset.go; render();
+    entra(el.dataset.go);
+    if(tab === "rm") socAb.rm = 1;   /* vienes a poner tus marcas: se abre solo eso */
+    render();
     if(el.dataset.go === "aj"){
       var sd = document.getElementById(el.dataset.sect || "sect-dias");
       if(sd && sd.closest("details")) sd.closest("details").open = true;
@@ -5415,7 +5493,7 @@ document.addEventListener("click", function(ev){
     return;
   }
   if((el = ev.target.closest("[data-timer]"))){ startTimer(+el.dataset.timer, "Descanso", ""); return; }
-  if((el = ev.target.closest(".tab,.engr"))){ tab = el.dataset.t; render(); window.scrollTo(0, 0); return; }
+  if((el = ev.target.closest(".tab,.engr"))){ entra(el.dataset.t); render(); window.scrollTo(0, 0); return; }
   if((el = ev.target.closest("[data-info]"))){ abreInfo(el.dataset.info); return; }
   if((el = ev.target.closest("[data-bloque]"))){ abreBloque(+el.dataset.bloque); return; }
   if(ev.target.id === "b-sig"){

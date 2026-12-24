@@ -2,7 +2,7 @@
    Sirve para dos cosas: que la aplicación se instale en el móvil como una app
    y que funcione sin cobertura, que en un sótano de gimnasio es lo normal.
    Sube VERSION en cada despliegue para que el móvil recoja los cambios. */
-var VERSION = "cuaderno-v8";
+var VERSION = "cuaderno-v9";
 var BASE = new URL("./", self.location).pathname;
 /* La página no se precachea a propósito: si se guarda en la instalación, la
    primera visita tras un cambio sirve la copia vieja. Se guarda sola al
@@ -43,7 +43,9 @@ self.addEventListener("fetch", function(ev){
   if(req.mode === "navigate" || esPagina){
     var clave = (url.pathname === BASE ? BASE + "index.html" : url.pathname);
     ev.respondWith(
-      fetch(req).then(function(r){
+      /* no-cache: GitHub deja guardar la página 10 minutos y, sin esto, al
+         reabrir la app podía volver la versión vieja */
+      fetch(req.url, {cache:"no-cache", credentials:"same-origin"}).then(function(r){
         var copia = r.clone();
         caches.open(VERSION).then(function(c){ c.put(clave, copia); });
         return r;

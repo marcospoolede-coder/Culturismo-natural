@@ -111,6 +111,12 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 31. Quitado (24 dic): en Hoy, los avisos de «Semana pico» y de las sesiones que quedan para cerrar el bloque. El consejo de la semana pico está en la i de las repeticiones.
 32. Añadido (24 dic): las 9 medallas que faltaban. Ya tienen foto los 38 logros.
 33. Corregido (24 dic): Comida se congelaba al abrirla. El peso llegaba antes que las comidas, repintaba la pantalla y `nCarga` entraba en un bucle. Ahora quien llega con la carga a medias espera a esa misma carga.
+34. Cambiado (24 dic): al entrar en cualquier pestaña sale todo cerrado (`entra`). Lo que abras sigue abierto hasta que cambies de pestaña. En Hoy, al acabar un ejercicio abierto se cierra y se abre el siguiente.
+35. Cambiado (24 dic): la tarjeta «Entreno A» es un desplegable. Cerrada enseña el nombre y cuántos ejercicios llevas.
+36. Cambiado (24 dic): en Hoy, cada ejercicio lleva su foto en lugar de «básico» o «complem.».
+37. Cambiado (24 dic): toda la puntuación se enseña en porcentaje: fuego, constancia, fuerza, rangos, logros y clasificación. Por dentro se sigue calculando en puntos.
+38. Corregido (24 dic): Comida enseña al momento la última copia guardada en el móvil y se pone al día por detrás. Si en 12 segundos no hay respuesta, sale «Reintentar». Con la copia no se apunta nada solo.
+39. Corregido (24 dic): `sw.js` pide siempre la página nueva a GitHub. Antes, al reabrir la app antes de 10 minutos podía volver la versión anterior.
 
 ## Pendiente
 
