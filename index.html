@@ -959,7 +959,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 19:25";
+var VERSION = "24 de diciembre de 2026, 19:35";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -3235,7 +3235,7 @@ function cargaPesos(forzar){
   if(!forzar && Date.now() - pesoPide < 60000) return;
   pesoPide = Date.now();
   nube.from("peso_corporal").select("fecha,kg").order("fecha", {ascending:true}).limit(1000)
-    .then(function(r){ if(!r.error){ pesoNube = r.data || []; if(tab === "com") render(); } })["catch"](function(){});
+    .then(function(r){ if(!r.error){ pesoNube = r.data || []; if(nut.cargado) nPinta(); } })["catch"](function(){});
 }
 function serieDePeso(){
   var m = {};
@@ -4003,10 +4003,12 @@ function nRecorte(k){
 /* ---------- carga desde Supabase ---------- */
 function nCarga(forzar){
   if(!nube || !sesionNube || !aprobado()){ nut.cargado = true; return Promise.resolve(); }
-  if(nut.cargando) return Promise.resolve();
+  /* si ya se está cargando, se espera a esa misma carga. Devolver aquí una promesa
+     resuelta hacía que cada repintado pidiera otro, sin fin, y congelaba la app */
+  if(nut.cargando) return nut.carga;
   nut.cargando = true;
   var u = sesionNube.user.id;
-  return Promise.all([
+  return nut.carga = Promise.all([
     nube.rpc("mi_plan"),
     nube.from("comidas").select("*").gte("fecha", nDia(N_HIST)).order("creado", {ascending:true}),
     nube.from("gasto_diario").select("*").gte("fecha", nDia(N_HIST)),
@@ -4065,7 +4067,7 @@ function nutHTML(){
     return '<div class="sect"><div class="card nut"><b>Registro de comidas</b>' +
       '<p class="expl">Se activa al aprobarse tu cuenta.</p></div></div>';
   }
-  if(!nut.cargado){ nCarga().then(nPinta); return '<div class="sect"><div class="card nut"><p class="expl" style="margin:0">Cargando tus comidas…</p></div></div>'; }
+  if(!nut.cargado){ if(!nut.cargando) nCarga().then(nPinta); return '<div class="sect"><div class="card nut"><p class="expl" style="margin:0">Cargando tus comidas…</p></div></div>'; }
   if(nut.falta) return '<div class="sect"><div class="card nut"><b>Registro de comidas</b><p class="expl">Se está activando. Vuelve en un rato.</p></div></div>';
 
   var h = '<div class="sect">';

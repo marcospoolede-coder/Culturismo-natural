@@ -110,6 +110,7 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 30. Cambiado (24 dic): Marcas va entera en desplegables cerrados. «Tus maximales» sale abierto solo cuando toca test o es la semana pico, y avisa si hay marcas por subir.
 31. Quitado (24 dic): en Hoy, los avisos de «Semana pico» y de las sesiones que quedan para cerrar el bloque. El consejo de la semana pico está en la i de las repeticiones.
 32. Añadido (24 dic): las 9 medallas que faltaban. Ya tienen foto los 38 logros.
+33. Corregido (24 dic): Comida se congelaba al abrirla. El peso llegaba antes que las comidas, repintaba la pantalla y `nCarga` entraba en un bucle. Ahora quien llega con la carga a medias espera a esa misma carga.
 
 ## Pendiente
 
