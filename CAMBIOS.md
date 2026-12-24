@@ -92,6 +92,8 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 
 17. Añadido (24 dic): fotos de los 10 primeros personajes, de Aspirante a Aquiles, recortadas de la cabeza al muslo. Faltan los 7 de arriba, de Heracles a Inmortal, que siguen dibujados.
 
+18. Cambiado (24 dic): los logros, en Progreso, van en un desplegable cerrado con el recuento a la vista.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

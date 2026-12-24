@@ -909,7 +909,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 17:30";
+var VERSION = "24 de diciembre de 2026, 17:45";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -2740,8 +2740,8 @@ function vCal(){
   h += '</div></div>';
 
   var ganados = Object.keys(state.logros || {}).length;
-  h += '<div class="sect"><div class="eyebrow">Logros, ' + ganados + ' de ' + LOGROS.length +
-    '</div><div class="card"><div class="logros">';
+  h += '<div class="sect"><details class="fold cardf"><summary>Logros, ' + ganados + ' de ' + LOGROS.length +
+    '</summary><div class="in"><div class="logros">';
   LOGROS.forEach(function(l){
     var f = (state.logros || {})[l.id];
     h += '<div class="logro' + (f ? " on" : "") + '">' +
@@ -2749,7 +2749,7 @@ function vCal(){
       '<div class="logro-n">' + esc(l.n) + '</div>' +
       '<div class="logro-d">' + (f ? "conseguido el " + esc(f) : esc(l.d)) + '</div></div>';
   });
-  h += '</div></div></div>';
+  h += '</div></div></details></div>';
 
   var ultimas = (state.hechas || []).slice(-10).reverse();
   h += '<div class="sect"><details class="fold cardf"><summary>Últimas sesiones' +
