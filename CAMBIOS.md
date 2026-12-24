@@ -117,6 +117,7 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 37. Cambiado (24 dic): toda la puntuación se enseña en porcentaje: fuego, constancia, fuerza, rangos, logros y clasificación. Por dentro se sigue calculando en puntos.
 38. Corregido (24 dic): Comida enseña al momento la última copia guardada en el móvil y se pone al día por detrás. Si en 12 segundos no hay respuesta, sale «Reintentar». Con la copia no se apunta nada solo.
 39. Corregido (24 dic): `sw.js` pide siempre la página nueva a GitHub. Antes, al reabrir la app antes de 10 minutos podía volver la versión anterior.
+40. Cambiado (24 dic): fotos nuevas de Atleta de Olimpia, Espartano, Campeón olímpico, Semidiós y Aquiles. Las anteriores están en `old/rangos_2026-12-24`.
 
 ## Pendiente
 

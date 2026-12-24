@@ -32,6 +32,7 @@ G = {  # grupo: (carpeta, ancho, alto, KB máximos, nombres)
 # encuadre de cada personaje: x, y y lado, en fracción de la imagen (4:5). Por
 # defecto, de la cabeza al muslo; los de arriba llevan objetos y necesitan más aire
 ENCUADRE = {
+    "r55": (.08, .06, .78), "r70": (.22, .02, .72), "r85": (.18, .005, .60), "r95": (.17, .03, .60), "r125": (.20, .06, .66),
     "r140": (.18, .02, .60), "r155": (.11, .00, .80), "r170": (.17, .01, .66), "r185": (.19, .01, .62),
     "r200": (.10, .00, .68), "r225": (.12, .00, .64),
     "r250": (.225, .015, .45),  # estatua desnuda: solo de cintura para arriba
