@@ -103,6 +103,10 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 24. Añadido (24 dic): fotos de los 7 personajes de arriba, de Heracles a Inmortal. Ya están los 17. El Inmortal va recortado por la cintura.
 25. Añadido (24 dic): fotos de 10 medallas de puntuación, de Efebo a Heracles. Faltan 9, que siguen dibujadas: p155, p170, p185, p200, p225, p250, c100, f75 y sube10.
 
+26. Cambiado (24 dic): la clasificación va en porcentaje. El 100 % es Inmortal (250 puntos). En la tabla `comunidad`, la columna puntos guarda ahora ese porcentaje, así que `comunidad_sin_tope.sql` ya no hace falta. Tu tarjeta sigue en puntos.
+27. Cambiado (24 dic): en Comida, las cinco cajitas para apuntar van en el desplegable «Apuntar comidas», con las que llevan algo a la vista. Si lo abres, sigue abierto mientras usas la app.
+28. Cambiado (24 dic): quien está aprobado sale en la clasificación aunque no haya metido sus marcas, con un 0 %. Y si tenías la cuenta pendiente, al volver a la app se entera sola de que ya está aprobada.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.
