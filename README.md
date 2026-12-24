@@ -40,7 +40,7 @@ scripts de Supabase) y a partir de `<title>` va la app. Dentro, por orden:
 2. Datos del plan: `LIFTS`, `RUT`, `FOTOS`, `ALT`, `SERIES`, `FUERZA_SEM`, `FASES`.
 3. Estado y persistencia: `state`, `save()`, `cargaNube()`, `guardaNube()`.
 4. Cálculo: `seriesDe()`, `repsDe()`, `coefSerie()`, `cargas()`, `descansoDe()`, `rmTeorico()`.
-5. Vistas: `render()` reparte a `vHoy()`, `vCal()`, `vPlan()`, `vRM()`, `vCom()`, `vAjustes()`
+5. Vistas: `render()` reparte a `vHoy()`, `vCal()`, `vPlan()`, `vRM()`, `vCom()`, `vSocial()`, `vAjustes()`
    y `vBienvenida()`.
 6. Incentivos: `racha()`, escudos, puntos, `felicita()`, logros.
 7. Cronómetro, eventos, descargas CSV, glosario (`GLOSARIO`, `info()`), service worker.

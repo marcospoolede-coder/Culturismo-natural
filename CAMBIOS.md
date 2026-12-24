@@ -94,6 +94,12 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 
 18. Cambiado (24 dic): los logros, en Progreso, van en un desplegable cerrado con el recuento a la vista.
 
+19. Añadido (24 dic): pestaña Comunidad, con tu puntuación y tu rango, la clasificación, los últimos logros y «Cómo te ven» (compartir y alias). Sale de Progreso, donde queda una píldora con los puntos que lleva allí. Ajustes pasa a un engranaje en la cabecera.
+20. Añadido (24 dic): los puntos llevan fuego. La llama se mueve y cambia de color: naranja, roja desde 70, azul desde 105 y violeta desde 185. Sale en Comunidad, en la clasificación, en la tarjeta de la semana y al cerrar un entreno.
+21. Cambiado (24 dic): fuera los textos sueltos de Hoy, Progreso, Marcas, Comida y Ajustes. Las explicaciones están en la i de cada apartado o en desplegables.
+22. Cambiado (24 dic): en el calendario de Progreso el bloque de fuerza va en azul (antes en rojo) y solo salen las semanas del mes. La evolución por ciclo de Marcas se abre ejercicio a ejercicio.
+23. Arreglado (24 dic): los días de Ajustes se salían de la tarjeta en el móvil, la medalla nueva salía en gris al cerrar un entreno y al cambiar de pestaña no se volvía arriba.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

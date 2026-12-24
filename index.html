@@ -101,7 +101,12 @@
   .top{position:sticky; top:env(safe-area-inset-top, 0px); z-index:30;
        background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(14px);
        margin:0 -16px; padding:12px 16px 12px}
-  .top-row{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .top-row{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px}
+  .top-row .brand{margin-right:auto}
+  .engr{width:44px; height:44px; margin:-6px -11px -6px -4px; display:grid; place-items:center; color:var(--ink-3); flex:none}
+  .engr svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .engr[aria-pressed="true"]{color:var(--accent)}
+  .solo-bienv .engr{display:none}
   .brand{font-family:var(--f-marca); font-weight:700; font-size:19px; letter-spacing:.16em; text-transform:uppercase}
   .brand span{color:var(--accent)}
   .where{font-size:13.5px; color:var(--ink-2); font-weight:600}
@@ -426,7 +431,7 @@
         border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom, 0px)}
   .tabs-in{max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr)}
   .tab{height:var(--tabh); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-       font-size:12px; font-weight:700; color:var(--ink-3); min-width:0}
+       font-size:11.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap; color:var(--ink-3); min-width:0; padding:0}
   .tab svg{width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
   .tab[aria-selected="true"]{color:var(--accent)}
 
@@ -486,6 +491,7 @@
   .rachapill{display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700;
              padding:4px 10px; border-radius:99px; background:var(--surface-2); color:var(--ink-2)}
   .rachapill svg{width:13px; height:13px; fill:currentColor; stroke:none}
+  .rachapill svg.tr{fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
   .rachapill.on{background:var(--accent-soft); color:var(--accent)}
   .rachapill.esc.on{background:var(--deload-soft); color:var(--deload-ink)}
   .camino{display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin:10px 0 8px}
@@ -498,7 +504,7 @@
   .logro{border-radius:12px; padding:9px 11px; background:var(--surface-2); opacity:.6}
   .logro-img{display:block; width:56px; height:56px; border-radius:50%; margin-bottom:6px; filter:grayscale(1) brightness(.75)}
   .logro.on .logro-img{filter:none}
-  .logrosfel .logro-img{width:64px; height:64px; margin:0 auto 4px}
+  .logrosfel .logro-img{filter:none; width:64px; height:64px; margin:0 auto 4px}
   .logrosfel .logropill{display:inline-flex; flex-direction:column; align-items:center; border-radius:14px; padding:8px 12px 7px}
   .logro.on{opacity:1; background:var(--ok-soft)}
   .logro-n{font-weight:700; font-size:14.5px; line-height:1.2}
@@ -522,7 +528,7 @@
 
   /* días de entreno */
   .dias{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
-  .dia{aspect-ratio:1/1; min-height:44px; border-radius:12px; border:1.5px solid var(--line-2);
+  .dia{min-width:0; padding:0; height:46px; border-radius:12px; border:1.5px solid var(--line-2);
        background:var(--surface-2); font-weight:800; font-size:16px; color:var(--ink-2)}
   .dia.on{background:var(--fill); border-color:transparent; color:#fff}
 
@@ -542,8 +548,44 @@
   .rango-t span{display:block; font-size:13px; color:var(--ink-2); margin-top:2px}
   .rango-bar{height:8px; border-radius:99px; background:var(--surface-2); margin-top:14px; overflow:hidden}
   .rango-bar i{display:block; height:100%; border-radius:99px; background:var(--accent)}
-  .com-pts{font-size:40px; font-weight:800; line-height:1}
-  .com-pts small{font-size:13px; font-weight:600; color:var(--ink-2); margin-left:4px}
+  /* el fuego de los puntos: más grande y de otro color según sube la puntuación */
+  .fuego{display:block; overflow:visible; flex:none}
+  .fuego .fg-a{fill:var(--fa)} .fuego .fg-b{fill:var(--fb)} .fuego .fg-c{fill:var(--fc)}
+  .fuego .fg-a,.fuego .fg-b{transform-box:fill-box; transform-origin:50% 100%}
+  .fuego .fg-a{animation:llama 1.7s ease-in-out infinite alternate}
+  .fuego .fg-b{animation:llama 1.1s ease-in-out infinite alternate-reverse}
+  .fuego .fg-h{fill:var(--fa); opacity:.3; filter:blur(9px); transform-box:fill-box; transform-origin:50% 50%; animation:halo 2.2s ease-in-out infinite alternate}
+  .fuego .fg-s{fill:var(--fb); opacity:0; animation:chispa 2.1s ease-out infinite}
+  .fuego .fg-s:nth-of-type(odd){animation-delay:.7s}
+  .fuego .fg-s:last-of-type{animation-delay:1.35s}
+  .fuego text{font-family:var(--f-texto); font-weight:800; text-anchor:middle; fill:var(--ft); letter-spacing:-.03em}
+  .fuego.mini{width:15px; height:19px}
+  .f1{--fa:#B4532A; --fb:#E88B3C; --fc:#FFD79A; --ft:#3A1403}
+  .f2{--fa:#E2521F; --fb:#FF9A2E; --fc:#FFE29A; --ft:#451603}
+  .f3{--fa:#E0311D; --fb:#FF8A1F; --fc:#FFEDA8; --ft:#4A1002}
+  .f4{--fa:#1F6FE0; --fb:#45B4F5; --fc:#DDF4FF; --ft:#06264F}
+  .f5{--fa:#7A3FE0; --fb:#C08BFF; --fc:#FFF3C9; --ft:#2B0F5C}
+  @keyframes llama{0%{transform:scale(1,1) skewX(0)} 50%{transform:scale(.97,1.04) skewX(1.5deg)} 100%{transform:scale(1.03,.96) skewX(-2deg)}}
+  @keyframes halo{from{transform:scale(.92)} to{transform:scale(1.06)}}
+  @keyframes chispa{0%{opacity:0; transform:translateY(0)} 25%{opacity:.95} 100%{opacity:0; transform:translateY(-26px)}}
+  .rango-bar.fg i{background:linear-gradient(90deg,var(--fa),var(--fb))}
+  .rango-sig{display:flex; justify-content:space-between; gap:10px; margin-top:7px; font-size:13.5px; font-weight:600; color:var(--ink-2)}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+  .duo div{background:var(--surface-2); border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:600; color:var(--ink-2)}
+  .duo b{display:block; font-size:22px; font-weight:800; color:var(--ink); line-height:1.1}
+  .com-n{display:flex; align-items:center; gap:5px}
+  .com-pos.p1{color:#D9A72E} .com-pos.p2{color:#98A1AB} .com-pos.p3{color:#C07B45}
+  .perfil{display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; font-weight:700; cursor:pointer}
+  .perfil input{appearance:none; -webkit-appearance:none; width:50px; height:30px; border-radius:99px; background:var(--line-2); position:relative; margin:0; cursor:pointer; flex:none; transition:background .2s ease}
+  .perfil input::after{content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .2s ease}
+  .perfil input:checked{background:var(--ok)}
+  .perfil input:checked::after{transform:translateX(20px)}
+  button.rachapill{cursor:pointer; border:0; font-family:inherit; position:relative}
+  button.rachapill::after{content:""; position:absolute; inset:-9px -2px}
+  .rachapill .fuego.mini{width:12px; height:15px}
+  .kpi b .fuego.mini{display:inline-block; vertical-align:-2px; margin-right:4px}
+  @media (max-width:359px){ img.rango-mn{width:64px} .rango-t b{font-size:17px} .rango .fuego{width:62px; height:78px} .evo-h .spark{display:none} }
+  .fila-i{display:flex; align-items:center; font-weight:700; margin-bottom:8px}
   .com-comp{display:flex; align-items:center; gap:10px; margin-top:12px; font-weight:700}
   .com-comp input{width:22px; height:22px; accent-color:var(--accent)}
   .com-pos{width:26px; text-align:center; font-weight:800; color:var(--ink-2)}
@@ -645,12 +687,12 @@
   .campo-s .u{font-size:13.5px; color:var(--ink-3)}
   select.btn{appearance:none; text-align:left}
 
-  .guia{list-style:none; counter-reset:paso; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
-  .guia li{counter-increment:paso; display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:start}
-  .guia li::before{content:counter(paso); grid-row:span 2; width:26px; height:26px; border-radius:8px;
+  ol.guia{list-style:none; counter-reset:paso; margin:0; padding:0; display:flex; flex-direction:column; gap:10px}
+  ol.guia li{counter-increment:paso; display:grid; grid-template-columns:26px 1fr; gap:10px; align-items:start}
+  ol.guia li::before{content:counter(paso); grid-row:span 2; width:26px; height:26px; border-radius:8px;
                    background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-weight:800; font-size:14px}
-  .guia li b{font-size:15px; line-height:1.25}
-  .guia li span{grid-column:2; font-size:14px; color:var(--ink-2); line-height:1.4; margin-top:1px}
+  ol.guia li b{font-size:15px; line-height:1.25}
+  ol.guia li span{grid-column:2; font-size:14px; color:var(--ink-2); line-height:1.4; margin-top:1px}
 
   .spark{color:var(--ok); flex:0 0 auto; overflow:visible}
 
@@ -665,8 +707,14 @@
   .evo{padding:11px 0}
   .evo + .evo{border-top:1px solid var(--line)}
   .evo-h{display:flex; align-items:center; gap:8px}
+  summary.evo-h{list-style:none; cursor:pointer; min-height:44px; margin:-6px 0}
+  summary.evo-h::-webkit-details-marker{display:none}
+  summary.evo-h::after{content:""; width:7px; height:7px; flex:0 0 auto; margin:0 2px 3px 2px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:rotate(45deg)}
+  .evo[open] > summary.evo-h::after{transform:rotate(-135deg); margin-bottom:-3px}
+  .banner b{white-space:nowrap}
   .evo-h b{font-size:15.5px; flex:1 1 auto}
-  .evo-kg{font-size:17px; font-weight:800}
+  .evo-kg{font-size:17px; font-weight:800; white-space:nowrap}
+  .evo-h .chip{white-space:nowrap; padding:4px 8px}
   .evo-l{display:flex; gap:6px; margin-top:8px; overflow-x:auto; padding-bottom:2px}
   .mk{flex:0 0 auto; background:var(--surface-2); border-radius:10px; padding:5px 9px; display:flex; flex-direction:column; min-width:72px}
   .mk b{font-size:14.5px; font-weight:800}
@@ -709,7 +757,7 @@
   .cal-d.out{background:transparent; color:var(--ink-3); opacity:.4}
   .cal-d.hoy{border-color:var(--accent); color:var(--accent); font-weight:800}
   .cal-d.on{background:var(--ok); color:var(--on-ok); font-weight:800}
-  .cal-d.on.f{background:var(--warn); color:var(--surface)}
+  .cal-d.on.f{background:var(--fill); color:#fff}
   .cal-d.on small{font-size:11px; font-weight:800; line-height:1; opacity:.9}
   .cal-k{display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:13px; color:var(--ink-2)}
   .cal-k span{display:flex; align-items:center; gap:5px}
@@ -809,6 +857,7 @@
   .ncaja-h .mas{width:42px; height:42px; border-radius:13px; background:var(--fill); color:#fff; font-size:24px; font-weight:600;
                 line-height:1; display:grid; place-items:center; flex:none}
   .ncaja .nlist{margin-top:8px}
+  .ncaja .nlist li:last-child{padding-bottom:2px}
   .ndef{display:flex; align-items:center; gap:10px; margin:8px 0 0; font-size:13.5px; color:var(--ink-2); line-height:1.35}
   .ndef span{flex:1; min-width:0}
   .ndef .btn{flex:none}
@@ -874,6 +923,7 @@
     <div class="top-row">
       <div class="brand">Cuaderno<span>.</span></div>
       <div class="where mono" id="where">cargando</div>
+      <button class="engr" type="button" data-t="aj" aria-label="Ajustes" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.800 1.200V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-2.900-1.200l-.1.1a2 2 0 1 1-2.800-2.900l.1-.1A1.700 1.700 0 0 0 3.100 14H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.200-2.900l-.1-.1a2 2 0 1 1 2.900-2.800l.1.1A1.700 1.700 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.800 2.900l-.1.1A1.700 1.700 0 0 0 20.900 10H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button>
     </div>
     <div class="bar" id="bar"></div>
   </header>
@@ -891,7 +941,7 @@
     <div class="t-num mono" id="tnum">0:00</div>
     <div class="t-lab"><b id="tlab">Descanso</b><span id="tsub"></span>
       <div class="t-track"><i id="ttrack" style="width:100%"></i></div>
-      <button type="button" class="t-fuera" id="tfuera" data-go="aj" data-sect="sect-aviso" hidden>Fuera de la app no sonará: actívalo en Ajustes</button>
+      <button type="button" class="t-fuera" id="tfuera" data-go="aj" data-sect="sect-aviso" hidden>Que suene también fuera de la app</button>
     </div>
     <button class="t-btn" id="tplus" aria-label="Añadir 30 segundos">+30</button>
     <button class="t-btn stop" id="tstop" aria-label="Parar el cronómetro">■</button>
@@ -909,7 +959,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 17:45";
+var VERSION = "24 de diciembre de 2026, 18:00";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1769,11 +1819,13 @@ function render(){
   else if(tab === "prog") vProgreso();
   else if(tab === "com") vCom();
   else if(tab === "rm") vRM();
+  else if(tab === "soc") vSocial();
   else vAjustes();
 
   document.querySelectorAll(".tab").forEach(function(t){
     t.setAttribute("aria-selected", t.dataset.t === tab ? "true" : "false");
   });
+  document.querySelector(".engr").setAttribute("aria-pressed", tab === "aj" ? "true" : "false");
 }
 
 /* Los tres primeros pasos. Se quedan hasta que estén los tres y luego
@@ -1813,18 +1865,15 @@ function primerosPasos(){
 function avisos(p){
   var f = fase(p.f), h = "";
   if(tocaTest(p) && !state.ejemplo){
-    h += '<div class="flag test"><div class="ic">1RM</div><div><h3>Toca test de maximales</h3>' +
-      '<p>Los pesos del plan salen de aquí. Hazlo antes de empezar.' + info("maximal") + '</p>' +
+    h += '<div class="flag test"><div class="ic">1RM</div><div><h3>Toca test de maximales' + info("maximal") + '</h3>' +
       '<button class="act" data-go="rm"><span>Ir al test</span></button></div></div>';
   }
   if(semanaPico(p)){
-    h += '<div class="flag test"><div class="ic">95</div><div><h3>Semana pico, 95% a 1 repetición</h3>' +
-      '<p>Si la mueves limpia, prueba el 100% y apunta tu marca nueva.</p>' +
+    h += '<div class="flag test"><div class="ic">95</div><div><h3>Semana pico, 95% a 1 repetición' + info("pico") + '</h3>' +
       '<button class="act" data-go="rm"><span>Registrar marca</span></button></div></div>';
   }
   if(esDescarga(p) && f.tipo !== "fuerza"){
-    h += '<div class="flag deload"><div class="ic">↓</div><div><h3>Semana de descarga</h3>' +
-      '<p>Menos series, mismo peso. Toca recuperar.' + info("descarga") + '</p></div></div>';
+    h += '<div class="flag deload"><div class="ic">↓</div><div><h3>Semana de descarga' + info("descarga") + '</h3></div></div>';
   }
   var r = sesionesRestantesFase(p);
   if(!tocaTest(p) && r <= 3){
@@ -1878,8 +1927,7 @@ function panelAlt(e, i){
     h += '<button class="btn sm altbtn vuelve" data-altq="' + i + '">Volver a ' + esc(e.n) + '</button>';
   }
   if(abierto){
-    h += '<div class="altlista"><p class="note" style="margin:0 0 7px">Sin máquinas. ' +
-      'Solo barra, mancuernas o tu peso.</p>';
+    h += '<div class="altlista">';
     opciones.forEach(function(o){
       var sel = nombreEj(e) === o[0];
       h += '<button class="altop' + (sel ? " on" : "") + '" data-altp="' + i + '" data-v="' + esc(o[0]) + '">' +
@@ -1915,7 +1963,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
     '<span class="ex-load"><b>' + vueltas + '</b><small>vueltas</small></span></button>';
 
   if(lock){
-    h += '<div class="ex-body" hidden><p class="expl">Una serie de cada uno, cambiando cada 30 segundos.' + info("jumpset") + '</p>';
+    h += '<div class="ex-body" hidden><p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
     ejs.forEach(function(q){
       var k = kgVista(q.e, q.c[0], state.pesos[nombreEj(q.e)]);
       h += loopHTML(q.e, '<b>' + esc(nombreEj(q.e)) + '</b><br>' + q.c.length + ' series de ' + q.c[0].reps + ' reps' + (k ? ', ' + k : ''));
@@ -1925,7 +1973,7 @@ function bloqueJS(p, f, lista, ini, fin, act){
   }
 
   h += '<div class="ex-body"' + (done || !abierto ? " hidden" : "") + '>';
-  h += '<p class="expl">Una serie de cada uno, cambiando cada 30 segundos.' + info("jumpset") + '</p>';
+  h += '<p class="expl">Cambia cada 30 segundos' + info("jumpset") + '</p>';
 
   for(var v = 0; v < vueltas; v++){
     var completa = ejs.every(function(q){
@@ -2024,8 +2072,8 @@ function vHoy(){
     /* la intensidad y el coeficiente no se enseñan de golpe: van en la i */
     GLOSARIO.semfz = {t:"Semana " + (Math.min(p.s, 6) + 1) + " de 7, al " + w.int,
       d:"Es la intensidad del plan para esta semana. El peso sale de multiplicar tu maximal por " + nf2(w.coef) +
-        ", así que cargas el " + Math.round(w.coef * 100) + "% de tu maximal. Cada semana sube el peso y bajan las repeticiones hasta el pico de la semana 7."};
-    h += '<div class="banner"><b>' + w.reps + (w.reps === 1 ? ' rep' : ' reps') + '</b><span>por serie esta semana. Calienta de 5 en 5 kg.' +
+        ", así que cargas el " + Math.round(w.coef * 100) + "% de tu maximal. Cada semana sube el peso y bajan las repeticiones hasta el pico de la semana 7. Calienta subiendo de 5 en 5 kg."};
+    h += '<div class="banner"><b>' + w.reps + (w.reps === 1 ? ' rep' : ' reps') + '</b><span>por serie' +
       info("semfz") + '</span></div>';
   }
   if(state.ejemplo){
@@ -2102,8 +2150,7 @@ function vHoy(){
             '<input inputmode="numeric" data-rp2="' + i + ',' + j + '" value="' + (r.rp2 || "") + '" placeholder="reps" ' +
             'aria-label="Repeticiones tras la pausa de 15 segundos">' +
             '<button class="rpbtn" type="button" data-rpt="1" aria-label="Contar 15 segundos">15 s</button>' +
-            '<p class="sx expl" style="margin:0">Arranca sola al apuntar la serie ' + (j + 1) +
-            '. Al cero, sigue hasta el fallo.' + info("restpause") + '</p></div>';
+            '<p class="sx expl" style="margin:0">Rest pause' + info("restpause") + '</p></div>';
         }
       });
       h += '</div>';
@@ -2317,7 +2364,7 @@ function bloqueHTML(i){
   var f = FASES[i], p0 = {f:i, s:0, e:0}, rut = RUT[f.rut], fz = f.tipo === "fuerza";
   var h = '<img class="ilu-169" src="img/bloques/' + f.id + '.webp" alt="">' +
     '<div class="eyebrow">' + esc(BLOQUE_TIPO[f.tipo] || "") + ', bloque ' + (i + 1) + ' de ' + FASES.length + '</div>' +
-    '<h2>' + esc(f.n) + '</h2>' +
+    "<h2>" + esc(f.n) + info("bloqueinfo") + '</h2>' +
     '<p class="frase" style="margin:0">' + esc(BLOQUE_TXT[f.id] || f.nota) + '</p>';
   h += '<div class="chips">' +
     '<span class="chip">' + f.sem + ' semanas</span>' +
@@ -2349,11 +2396,12 @@ function bloqueHTML(i){
     h += '</tbody></table>';
   }
 
-  h += '<p class="note" style="margin-top:14px">El porcentaje es sobre tu maximal de cada básico' + info("maximal") + '. ' +
-    (fz ? 'Los complementarios no llevan porcentaje: el peso lo eliges tú.'
-        : f.tipo === "hip" ? 'Arriba está la semana 1. En la semana 2 los complementarios bajan una serie, y la ' + f.sem + ' es de descarga: mismo peso, menos series.'
-        : 'Todas las semanas iguales.') +
-    (state.ejemplo ? ' Cuando metas tus marcas verás aquí también los kilos.' : '') + '</p>';
+  GLOSARIO.bloqueinfo = {t:"Cómo se lee",
+    d:"El porcentaje es sobre tu maximal de cada básico. " +
+    (fz ? "Los complementarios no llevan porcentaje: el peso lo eliges tú."
+        : f.tipo === "hip" ? "Se ve la semana 1. En la semana 2 los complementarios bajan una serie, y la " + f.sem + " es de descarga: mismo peso, menos series."
+        : "Todas las semanas son iguales.") +
+    (state.ejemplo ? " Cuando metas tus marcas verás aquí también los kilos." : "")};
   h += '<button class="btn primary" data-cierra style="margin-top:12px">Cerrar</button>';
   return h;
 }
@@ -2364,20 +2412,17 @@ function abreBloque(i){
 }
 
 function vProgreso(){
-  var p = state.pos, f = fase(p.f), sig = fase(p.f + 1 < FASES.length ? p.f + 1 : 0);
-  var h = vRango() + '<div class="sect"><div class="card">' +
+  var p = state.pos, f = fase(p.f);
+  var h = '<div class="sect"><div class="card">' +
     '<button type="button" data-bloque="' + p.f + '" style="display:block; width:100%; padding:0; border:0; background:none; cursor:pointer" aria-label="Ver el ' + esc(f.n) + '">' +
     '<img class="ilu-169" src="img/bloques/' + f.id + '.webp" alt=""></button>' +
-    '<div class="camino-t"><span>' + esc(f.n) + ' de ' + FASES.length + ' bloques</span>' +
+    '<div class="camino-t"><span>' + esc(f.n) + '</span>' +
     '<span>semana ' + (p.s + 1) + ' de ' + f.sem + '</span></div>' +
     '<div class="camino" aria-hidden="true">' + FASES.map(function(x, k){
       return '<i class="' + (k < p.f ? "past" : (k === p.f ? "now" : "")) + '"></i>';
-    }).join("") + '</div>' +
-    '<p class="expl" style="margin:0">Después: ' + esc(sig.n.toLowerCase()) + ', ' + esc(sig.nota) + '.</p></div></div>';
+    }).join("") + '</div></div></div>';
   h += vCal();
   h += vPeso();
-  h += vComunidad();
-  cargaComunidad();
   h += '<div class="sect"><details class="fold cardf"><summary>Los ' + FASES.length + ' bloques del plan</summary>' +
     '<div class="in">' + vPlan() + '</div></details></div>';
   view.innerHTML = h;
@@ -2413,7 +2458,7 @@ function evoHTML(){
   var h = '<div class="sect"><div class="eyebrow">Evolución por ciclo</div><div class="card">';
   if(!m.length){
     return h + '<img class="vacio-img" src="img/vacio/marcas.webp" alt="" loading="lazy">' +
-      '<p class="expl" style="margin:0; text-align:center">Aún no hay marcas guardadas: se guardan al cambiar un maximal o cerrar un ciclo.</p></div></div>';
+      '<p class="expl" style="margin:0; text-align:center">Aún no hay marcas guardadas.</p></div></div>';
   }
   var alguno = false;
   LIFTS.forEach(function(l){
@@ -2421,11 +2466,12 @@ function evoHTML(){
     if(!ms.length) return;
     alguno = true;
     var pri = ms[0], ult = ms[ms.length - 1], d = ult.kg - pri.kg;
-    h += '<div class="evo"><div class="evo-h"><b>' + esc(l.n) + '</b>' +
-      chispa(ms.map(function(x){ return x.kg; }), 62, 26) +
+    var varias = ms.length > 1;
+    h += (varias ? '<details class="evo"><summary class="evo-h"><b>' : '<div class="evo"><div class="evo-h"><b>') + esc(l.n) + '</b>' +
+      chispa(ms.map(function(x){ return x.kg; }), 48, 24) +
       '<span class="mono evo-kg">' + nf(ult.kg) + ' kg</span>' +
       (ms.length > 1 ? '<span class="chip ' + (d >= 0 ? "up" : "down") + '">' +
-        (d >= 0 ? "+" : "") + nf(d) + ' kg</span>' : '') + '</div>';
+        (d >= 0 ? "+" : "") + nf(d) + ' kg</span>' : '') + (varias ? '</summary>' : '</div>');
     if(ms.length > 1){
       h += '<div class="evo-l">';
       ms.slice(-6).forEach(function(x){
@@ -2434,7 +2480,7 @@ function evoHTML(){
       });
       h += '</div>';
     }
-    h += '</div>';
+    h += varias ? '</details>' : '</div>';
   });
   if(!alguno) h += '<p class="note" style="margin:0">Todavía no hay marcas guardadas.</p>';
   h += '</div></div>';
@@ -2694,17 +2740,14 @@ function vCal(){
     anilloHTML(hechas, mSem, 104) +
     '<div class="semana-t"><b>' +
       (hechas >= mSem ? "Semana cumplida" : "Esta semana") + '</b>' +
-      '<p>' + (hechas >= mSem
-        ? "Ya tienes las " + mSem + " sesiones. Lo que venga de más es regalo."
-        : "Te " + (mSem - hechas === 1 ? "queda una sesión" : "quedan " + (mSem - hechas) + " sesiones") +
-          " para cumplir el objetivo.") + '</p>' +
+      (hechas >= mSem ? '' : '<p>Te ' + (mSem - hechas === 1 ? "queda 1 sesión" : "quedan " + (mSem - hechas) + " sesiones") + '</p>') +
       '<div class="rachafila"><span class="rachapill' + (r > 0 ? " on" : "") + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 4 5 6 5 9a5 5 0 0 1-10 0c0-1 .5-2 1.5-3C9 10 12 7 12 2z"/></svg>' +
+        '<svg class="tr" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM8 3v5M16 3v5M9 14l2.500 2.500L16 12"/></svg>' +
         r + (r === 1 ? " semana" : " semanas") + '</span>' +
         '<span class="rachapill esc' + ((state.escudos || 0) > 0 ? " on" : "") + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>' +
         (state.escudos || 0) + (state.escudos === 1 ? " escudo" : " escudos") + '</span>' +
-        '<span class="rachapill pts">' + puntuacion().puntos + ' puntos</span>' +
+        (state.ejemplo ? '' : '<button type="button" class="rachapill pts" data-go="soc" aria-label="Ver tu puntuación en Comunidad">' + fuegoPts(puntuacion().puntos) + ' puntos</button>') +
       '</div></div></div></div>';
 
   h += '<div class="sect"><div class="kpis">' +
@@ -2716,12 +2759,14 @@ function vCal(){
 
   h += '<div class="sect"><div class="card">';
   h += '<div class="cal-nav"><button data-cal="-1" aria-label="Mes anterior">‹</button>' +
-       '<b>' + esc(mes) + '</b>' +
+       '<b>' + esc(mes) + info("calent") + '</b>' +
        '<button data-cal="1" aria-label="Mes siguiente">›</button></div>';
   h += '<div class="cal-g">';
   ["L","M","X","J","V","S","D"].forEach(function(d){ h += '<div class="dow">' + d + '</div>'; });
   var ini = lunes(new Date(y, mo, 1));
-  for(var i = 0; i < 42; i++){
+  /* solo las semanas que tocan este mes */
+  var celdas = Math.ceil((Math.round((new Date(y, mo, 1) - ini) / 864e5) + new Date(y, mo + 1, 0).getDate()) / 7) * 7;
+  for(var i = 0; i < celdas; i++){
     var d = new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i);
     var k = iso(d), ses = m[k], fuera = d.getMonth() !== mo;
     var cls = "cal-d" + (fuera ? " out" : "") + (k === hoyI ? " hoy" : "");
@@ -2733,10 +2778,6 @@ function vCal(){
       '</div>';
   }
   h += '</div>';
-  h += '<div class="cal-k">' +
-    '<span><i style="background:var(--accent)"></i>Entreno</span>' +
-    '<span><i style="background:var(--warn)"></i>Bloque de fuerza</span>' +
-    '<span><i style="border:1.5px solid var(--accent)"></i>Hoy</span></div>';
   h += '</div></div>';
 
   var ganados = Object.keys(state.logros || {}).length;
@@ -2756,8 +2797,7 @@ function vCal(){
     (ultimas.length ? ', ' + ultimas.length : '') + '</summary><div class="in">';
   if(!ultimas.length){
     h += '<img class="vacio-img" src="img/vacio/sesiones.webp" alt="" loading="lazy">' +
-      '<p class="note" style="margin:0; text-align:center">Todavía no has cerrado ninguna sesión. ' +
-      'En cuanto cierres la primera se enciende su día en el calendario.</p>';
+      '<p class="note" style="margin:0; text-align:center">Aún no hay sesiones.</p>';
   }
   ultimas.forEach(function(s){
     h += '<div class="rm"><div class="rm-n">Entreno ' + esc(s.r) + '<small>' + esc(s.f) +
@@ -2773,7 +2813,49 @@ function vCal(){
    pero cada palabra lleva una i al lado que la explica en dos frases. */
 var GLOSARIO = {
   puntos:    {t:"Puntuación de la comunidad",
-              d:"Empieza en 0 y no tiene techo: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100 y por encima sigue subiendo. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha; con 12 semanas seguidas llegas a 100 y cada semana más suma 2. Si fallas una semana sin escudo, la racha vuelve a 0. Si no compartes, sales como Anónimo y solo se ve tu puntuación."},
+              d:"Empieza en 0 y no tiene techo: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100 y por encima sigue subiendo. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha; con 12 semanas seguidas llegas a 100 y cada semana más suma 2. Si fallas una semana sin escudo, la racha vuelve a 0. La llama cambia de color según subes: naranja, roja desde 70, azul desde 105 y violeta desde 185."},
+  pico:      {t:"Semana pico",
+              d:"La última del bloque de fuerza. Si mueves limpia la del 95%, prueba el 100% y apunta tu marca nueva."},
+  compartir: {t:"Compartir",
+              d:"Si compartes, los demás ven tu alias, tu puntuación y los logros que consigas desde ese día. Si no, sales como Anónimo y solo se ve tu puntuación."},
+  compend:   {t:"Cuenta pendiente",
+              d:"Saldrás en la clasificación en cuanto se apruebe tu cuenta. Mientras, la app funciona entera."},
+  calent:    {t:"El calendario",
+              d:"Verde, día de entreno. Azul, entreno del bloque de fuerza. La letra es el entreno que hiciste y el borde azul marca el día de hoy."},
+  pesoc:     {t:"Tu peso",
+              d:"Apúntalo cada pocos días, a la misma hora y en ayunas. Con dos pesos ya sale la gráfica."},
+  semaf:     {t:"El semáforo de la semana",
+              d:"Compara la media de lo que comes con la de lo que gastas en los últimos 7 días. Se enciende con 3 días apuntados. Con tres semanas de pesos manda la báscula, que es más fiable."},
+  whoop:     {t:"WHOOP",
+              d:"Trae el gasto total de cada día, entrenos incluidos. Es lo más completo."},
+  applesalud:{t:"Apple Salud",
+              d:"Para iPhone sin WHOOP. Un atajo manda tu energía activa, la de reposo y el peso."},
+  cuenta:    {t:"Tu cuenta",
+              d:"Con cuenta, tu entreno se guarda y está en todos tus dispositivos. Sin ella, la app funciona igual y guarda solo en este: si borras el navegador, empiezas de cero."},
+  dias:      {t:"Tus días",
+              d:"Los días que vas al gimnasio. Con tres basta. La semana cuenta como cumplida si haces ese número de sesiones, y cada 4 semanas cumplidas ganas un escudo."},
+  rutab:     {t:"Entrenos A y B",
+              d:"Son los de los ciclos 1 a 3. Cuerpo entero, con 4 sesiones cada grupo se trabaja dos veces a la semana."},
+  rutabc:    {t:"Entrenos A, B y C",
+              d:"Son los del ciclo 4 en adelante. Empuje, tirón y pierna: con 3 sesiones, cada grupo se trabaja una vez a la semana."},
+  orden:     {t:"Orden de los entrenos",
+              d:"Arrastra los cuadrados para cambiar por cuál empiezas. Al acabar el último se vuelve al primero."},
+  pesocorp:  {t:"Peso corporal",
+              d:"Se usa para el lastre de las dominadas, tu puntuación de fuerza y la proteína del día."},
+  barra:     {t:"La barra",
+              d:"Va incluida en todos los pesos: 80 kg son la barra y 30 por lado. Si la tuya pesa otra cosa, resta la diferencia."},
+  donde:     {t:"Dónde estoy",
+              d:"La app avanza sola. Cámbialo solo si te saltas semanas."},
+  avisofuera:{t:"Avisos fuera de la app",
+              d:"El final del descanso te llega aunque estés en WhatsApp o con el móvil bloqueado. Puede tardar hasta 15 segundos. En silencio, vibra."},
+  avisoicono:{t:"Hace falta el icono",
+              d:"El iPhone solo deja avisar a las apps instaladas. En Safari: Compartir y Añadir a pantalla de inicio. Luego ábrela desde ese icono."},
+  crono:     {t:"Cronómetro",
+              d:"Arranca solo al marcar una serie y suena por encima de tu música. Con el iPhone en modo silencio no suena."},
+  descargas: {t:"Descargar la progresión",
+              d:"Tres archivos con todo lo que has apuntado. Se abren en Excel."},
+  codigo:    {t:"Cambiar de dispositivo",
+              d:"Copia el código en este móvil y pégalo en el otro. Con cuenta no hace falta: se sincroniza solo."},
   maximal:   {t:"Maximal, o 1RM",
               d:"El peso máximo que levantas una sola vez, bien hecho. De ese número salen todos los pesos del plan."},
   recamara:  {t:"Recámara, o RIR",
@@ -2789,7 +2871,7 @@ var GLOSARIO = {
   superavit: {t:"Superávit",
               d:"Comer algo más de lo que gastas. Es lo que permite construir músculo; si es grande, lo que sobra se guarda como grasa. Un 5 a 20 % por encima de lo que necesitas para mantener el peso basta, y menos cuanto más tiempo lleves entrenando."},
   suple:     {t:"Suplementos",
-              d:"No sustituyen a comer bien. Solo estos compensan, y van por orden de importancia: si solo tomas uno, que sea el primero."},
+              d:"No sustituyen a comer bien. Solo estos compensan, y van por orden de importancia: si solo tomas uno, que sea el primero. Lo demás no lo necesitas: quemagrasas, aminoácidos y boosters son dinero tirado para un natural."},
   medico:    {t:"No es consejo médico",
               d:"Con el riñón delicado, medicación o embarazo, pregunta antes a tu médico."},
   suplepie:  {t:"Antes de comprar",
@@ -3159,7 +3241,7 @@ function cargaComunidad(forzar){
     return Promise.all([nube.rpc("ranking"), nube.rpc("muro")]);
   }).then(function(r){
     comDatos = {rank:r[0].data || [], muro:r[1].data || [], err:r[0].error ? r[0].error.message : null};
-    if(tab === "prog") render();
+    if(tab === "soc" && !document.querySelector(".fel")) pintaSocial();
   })["catch"](function(){});
 }
 function nombreLogro(id){
@@ -3224,7 +3306,7 @@ function graficaPeso(v){
 function vPeso(){
   cargaPesos();
   var v = serieDePeso(), u = v.length ? v[v.length - 1] : null, hoyF = iso();
-  var h = '<div class="sect"><div class="eyebrow">Tu peso</div><div class="card">' +
+  var h = '<div class="sect"><div class="eyebrow">Tu peso' + info("pesoc") + '</div><div class="card">' +
     '<div class="wfield" style="margin-top:0"><label for="p-peso">Peso de hoy</label><input id="p-peso" inputmode="decimal" placeholder="' +
     nf(u ? u.kg : pesoCorp()) + '" value="' + (u && u.f === hoyF ? nf(u.kg) : "") + '"><span>kg</span></div>';
   if(v.length >= 2){
@@ -3235,13 +3317,11 @@ function vPeso(){
     h += '<div class="chips" style="margin-top:12px"><span class="chip">Desde el principio ' + dif(v[0]) + '</span>' +
       (ant ? '<span class="chip">Último mes ' + dif(ant) + '</span>' : '') + '</div>' +
       graficaPeso(v.length > 365 ? v.slice(-365) : v);
-  }else{
-    h += '<p class="note" style="margin:10px 0 0">Apunta tu peso cada pocos días, a la misma hora y en ayunas, y aquí verás cómo cambia.</p>';
   }
   return h + '</div></div>';
 }
 
-/* ---- tu puntuación y tu rango, lo primero de Progreso (16 dic 2026) ----
+/* ---- tu puntuación y tu rango, lo primero de Comunidad (16 dic 2026; pestaña propia desde el 24 dic) ----
    El rango es la medalla de puntos que corresponde a tu puntuación de hoy. */
 var RANGOS = [
   {n:0,  id:null,  t:"Aspirante"},
@@ -3368,79 +3448,127 @@ function rangoDe(pts){
   RANGOS.forEach(function(x, i){ if(pts >= x.n){ r = x; sig = RANGOS[i + 1] || null; } });
   return {r:r, sig:sig};
 }
+/* ---- el fuego de los puntos (24 dic 2026, Marcos) ----
+   Cinco colores según la puntuación, como el fuego de verdad: de brasa a azul.
+   Desde Dios del Olimpo (185) es violeta con el centro dorado. */
+function nivelFuego(pts){ return pts >= 185 ? 5 : pts >= 105 ? 4 : pts >= 70 ? 3 : pts >= 25 ? 2 : 1; }
+var FUEGO_A = "M32 2C36 17 55 27 56 49C57 67 46 78 32 78C18 78 7 67 8 49C8.500 39 15 32 18 23C21 29 23 32 26 35C28 23 28 12 32 2Z";
+var FUEGO_B = "M33 20C36 31 50 39 50 55C50 68 42 76 32 76C22 76 14 68 14 55C14 46 20 42 23 34C25 39 27 41 30 43C32 35 32 28 33 20Z";
+var FUEGO_C = "M32 38C35 45 46 49 46 60C46 70 40 75 32 75C24 75 18 70 18 60C18 53 23 50 26 45C28 48 29 49 30 50C32 46 32 42 32 38Z";
+function fuego(pts, ancho){
+  var n = nivelFuego(pts), t = String(pts);
+  return '<svg class="fuego f' + n + '" viewBox="0 0 64 80" width="' + ancho + '" height="' + Math.round(ancho * 1.25) + '" role="img" aria-label="' + t + ' puntos">' +
+    '<ellipse class="fg-h" cx="32" cy="50" rx="37" ry="37"/>' +
+    '<path class="fg-a" d="' + FUEGO_A + '"/><path class="fg-b" d="' + FUEGO_B + '"/><path class="fg-c" d="' + FUEGO_C + '"/>' +
+    '<circle class="fg-s" cx="13" cy="24" r="1.700"/><circle class="fg-s" cx="49" cy="20" r="2"/><circle class="fg-s" cx="41" cy="9" r="1.400"/>' +
+    '<text x="32" y="' + (t.length > 2 ? 67 : 69) + '" font-size="' + (t.length > 2 ? 17 : 22) + '">' + t + '</text></svg>';
+}
+/* la llama pequeña con el número al lado, para listas y píldoras */
+function fuegoPts(pts){
+  return '<svg class="fuego mini f' + nivelFuego(pts) + '" viewBox="0 0 64 80" aria-hidden="true">' +
+    '<path class="fg-a" d="' + FUEGO_A + '"/><path class="fg-b" d="' + FUEGO_B + '"/><path class="fg-c" d="' + FUEGO_C + '"/></svg>' + pts;
+}
+
 function vRango(){
-  if(state.ejemplo) return "";
+  if(state.ejemplo){
+    return '<div class="sect"><div class="eyebrow">Tu puntuación' + info("puntos") + '</div><div class="card">' +
+      '<button class="btn primary" data-go="rm">Mete tus marcas para empezar</button></div></div>';
+  }
   var pu = puntuacion(), rg = rangoDe(pu.puntos), r = rg.r, sig = rg.sig;
   var yo = comDatos && !comDatos.err ? comDatos.rank.filter(function(x){ return x.yo; })[0] : null;
   var h = '<div class="sect"><div class="eyebrow">Tu puntuación' + info("puntos") + '</div><div class="card">' +
     '<div class="rango">' + monigoteRango(r, "rango-mn") +
     '<div class="rango-t"><small>Tu rango</small><b>' + esc(r.t) + '</b>' +
-    (yo ? '<span>' + yo.pos + '.º de ' + comDatos.rank.length + ' en la comunidad</span>' : '') + '</div>' +
-    '<div class="com-pts">' + pu.puntos + '<small>puntos</small></div></div>';
+    (yo ? '<span>' + yo.pos + '.º de ' + comDatos.rank.length + '</span>' : '') + '</div>' +
+    fuego(pu.puntos, 78) + '</div>';
   if(sig){
     var tramo = (pu.puntos - r.n) / (sig.n - r.n) * 100;
-    h += '<div class="rango-bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, tramo)).toFixed(0) + '%"></i></div>' +
-      '<p class="note" style="margin:6px 0 0">Te faltan ' + (sig.n - pu.puntos) + ' punto' + (sig.n - pu.puntos === 1 ? '' : 's') +
-      ' para ' + esc(sig.t) + '.</p>';
+    h += '<div class="rango-bar fg f' + nivelFuego(pu.puntos) + '" aria-hidden="true"><i style="width:' + Math.max(3, Math.min(100, tramo)).toFixed(0) + '%"></i></div>' +
+      '<div class="rango-sig"><span>Siguiente: ' + esc(sig.t) + '</span><span>' + (sig.n - pu.puntos) + ' punto' + (sig.n - pu.puntos === 1 ? '' : 's') + '</span></div>';
   }else{
-    h += '<p class="note" style="margin:8px 0 0">Has llegado al rango más alto.</p>';
+    h += '<div class="rango-sig"><span>Rango más alto</span></div>';
   }
-  h += '<div class="chips" style="margin-top:12px"><span class="chip">Constancia ' + pu.constancia + '</span><span class="chip">Fuerza ' + pu.fuerza + '</span></div>' +
-    '<p class="expl" style="margin-bottom:0">Constancia: ' + pu.hechas + ' de ' + (meta() * COM_SEM) + ' entrenos en 8 semanas y ' + pu.racha +
-    ' semana' + (pu.racha === 1 ? '' : 's') + ' de racha. ' +
-    (pu.n ? 'Fuerza: tus teóricos de ' + pu.n + ' básico' + (pu.n > 1 ? 's' : '') + ' suman ' + nf(redondea(pu.suma)) +
-      ' kg, ' + nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + ' veces tu peso.'
-      : 'Fuerza: todavía no hay series apuntadas en los últimos 90 días.') + '</p>';
-  h += '<details class="fold" style="margin-top:12px"><summary>Los ' + RANGOS.length + ' rangos</summary><div class="in"><div class="rangos">' +
+  /* de dónde sale cada parte: con tus cifras, en la i */
+  GLOSARIO.constancia = {t:"Constancia, " + pu.constancia,
+    d:"Cuenta un 60 % de tu puntuación. Llevas " + pu.hechas + " de " + (meta() * COM_SEM) + " entrenos en las últimas 8 semanas y " +
+      pu.racha + (pu.racha === 1 ? " semana seguida." : " semanas seguidas.")};
+  GLOSARIO.fuerzapts = {t:"Fuerza, " + pu.fuerza,
+    d:"Cuenta un 40 % de tu puntuación. " + (pu.n
+      ? "Tus maximales teóricos de " + pu.n + " básico" + (pu.n > 1 ? "s" : "") + " suman " + nf(redondea(pu.suma)) + " kg, " +
+        nf(Math.round(pu.suma / pesoCorp() * 10) / 10) + " veces tu peso."
+      : "Todavía no hay series apuntadas en los últimos 90 días.")};
+  h += '<div class="duo"><div><b>' + pu.constancia + '</b>Constancia' + info("constancia") + '</div>' +
+    '<div><b>' + pu.fuerza + '</b>Fuerza' + info("fuerzapts") + '</div></div>';
+  h += '<details class="fold" data-ab="rangos"' + (socAb.rangos ? ' open' : '') + '><summary>Los ' + RANGOS.length + ' rangos</summary><div class="in"><div class="rangos">' +
     RANGOS.map(function(x){
       return '<div class="' + (x === r ? 'yo' : (pu.puntos < x.n ? 'off' : '')) + '">' + monigoteRango(x, "") +
-        '<b>' + esc(x.t) + '</b>' + (x.n ? x.n + ' puntos' : 'desde 0') + '</div>';
+        '<b>' + esc(x.t) + '</b>' + x.n + '</div>';
     }).join("") + '</div></div></details>';
   return h + '</div></div>';
 }
 
+/* qué desplegables de Comunidad están abiertos, para que no se cierren al repintar */
+var socAb = {rangos:0, muro:0, perfil:0};
+function filaMuro(m){
+  var fe = new Date(m.fecha).toLocaleDateString("es-ES", {day:"numeric", month:"short"});
+  return '<div class="rm">' + logroImg(m.logro, "logro-img com-li") +
+    '<div class="rm-n">' + (m.yo ? 'Tú' : esc(m.alias || "")) + '<small>' + esc(nombreLogro(m.logro)) + '</small></div>' +
+    '<div class="mono" style="color:var(--ink-2); font-size:13px">' + esc(fe) + '</div></div>';
+}
 function vComunidad(){
-  var h = '<div class="sect"><div class="eyebrow">Comunidad' + info("puntos") + '</div><div class="card">';
+  var ey = '<div class="sect"><div class="eyebrow">Clasificación</div>';
+  if(!nube) return "";
   if(!sesionNube){
-    return h + '<p class="note" style="margin:0">Entra en tu cuenta, en Ajustes, para salir en la clasificación.</p></div></div>';
+    return ey + '<div class="card"><button class="btn primary" data-go="aj" data-sect="sect-cuenta">Entrar en mi cuenta</button></div></div>';
   }
-  var c = state.com || {};
-  h += '<label class="com-comp" style="margin-top:0"><input type="checkbox" data-comp="1"' + (c.publico ? ' checked' : '') + '>' +
-    '<span>Compartir con la comunidad</span></label>' +
-    '<div class="wfield"><label for="com-alias">Tu alias</label><input id="com-alias" data-alias="1" maxlength="24" value="' +
-    esc(c.alias || "") + '" placeholder="cómo te verán"></div>' +
-    '<p class="note" style="margin:8px 0 0">' + (comPublico()
-      ? 'Los demás ven tu alias, tu puntuación, su desglose y los logros que consigas desde hoy.'
-      : (c.publico ? 'Pon un alias para empezar a compartir. ' : '') + 'Sin compartir sales como Anónimo y solo se ve tu puntuación.') + '</p>';
-  if(!aprobado()){
-    h += '<p class="note">Cuando te aprueben la cuenta, saldrás en la clasificación.</p>';
-  }else if(!comDatos){
-    h += '<p class="note">Cargando la clasificación…</p>';
+  if(!aprobado()) return ey + '<div class="card"><b>Cuenta pendiente</b>' + info("compend") + '</div></div>';
+  var h = ey;
+  if(!comDatos){
+    h += '<div class="card"><span class="note">Cargando…</span></div></div>';
   }else if(comDatos.err){
-    h += '<p class="note">La clasificación todavía no está lista.</p>';
+    h += '<div class="card"><span class="note">No disponible ahora mismo.</span></div></div>';
   }else{
     var rk = comDatos.rank, top = rk.slice(0, 10), yo = rk.filter(function(x){ return x.yo; })[0];
     if(yo && top.indexOf(yo) < 0) top.push(yo);
-    h += '<div class="eyebrow" style="margin:16px 0 4px">Clasificación, ' + rk.length + ' persona' + (rk.length === 1 ? '' : 's') + '</div>';
+    h += '<div class="card" style="padding-top:4px; padding-bottom:4px">';
     top.forEach(function(x){
-      h += '<div class="rm' + (x.yo ? ' com-tu' : '') + '"><div class="com-pos mono">' + x.pos + '</div>' +
+      h += '<div class="rm' + (x.yo ? ' com-tu' : '') + '"><div class="com-pos mono p' + x.pos + '">' + x.pos + '</div>' +
         '<div class="rm-n">' + (x.yo ? 'Tú' + (x.publico && x.alias ? ', ' + esc(x.alias) : '') : (x.publico ? esc(x.alias || "") : 'Anónimo')) +
-        ((x.publico || x.yo) && x.fuerza != null ? '<small>Fuerza ' + x.fuerza + ', constancia ' + x.constancia + '</small>' : '') +
-        '</div><div class="mono com-n">' + x.puntos + '</div></div>';
+        '<small>' + esc(rangoDe(x.puntos).r.t) + '</small></div><div class="mono com-n">' + fuegoPts(x.puntos) + '</div></div>';
     });
-    if(comDatos.muro.length){
-      h += '<details class="fold" style="margin-top:12px"><summary>Muro de logros</summary><div class="in">';
-      comDatos.muro.forEach(function(m){
-        var fe = new Date(m.fecha).toLocaleDateString("es-ES", {day:"2-digit", month:"short"});
-        h += '<div class="rm">' + logroImg(m.logro, "logro-img com-li") +
-          '<div class="rm-n">' + (m.yo ? 'Tú' : esc(m.alias || "")) + '<small>' + esc(nombreLogro(m.logro)) + '</small></div>' +
-          '<div class="mono" style="color:var(--ink-2); font-size:13px">' + esc(fe) + '</div></div>';
-      });
-      h += '</div></details>';
+    if(!top.length) h += '<div class="rm"><div class="rm-n">Aún no hay nadie</div></div>';
+    h += '</div></div>';
+    var mu = comDatos.muro;
+    if(mu.length){
+      h += '<div class="sect"><div class="eyebrow">Últimos logros</div><div class="card" style="padding-top:4px; padding-bottom:4px">' +
+        mu.slice(0, 3).map(filaMuro).join("") +
+        (mu.length > 3 ? '<details class="fold" data-ab="muro"' + (socAb.muro ? ' open' : '') + ' style="margin-bottom:10px"><summary>Ver ' + (mu.length - 3) + ' más</summary><div class="in">' +
+          mu.slice(3).map(filaMuro).join("") + '</div></details>' : '') + '</div></div>';
     }
   }
-  return h + '</div></div>';
+  var c = state.com || {}, falta = c.publico && !c.alias;
+  h += '<div class="sect"><details class="fold cardf" data-ab="perfil"' + (socAb.perfil || falta ? ' open' : '') + '><summary>Cómo te ven' +
+    '<span class="chip' + (comPublico() ? ' ok' : '') + '">' + (comPublico() ? esc(c.alias) : 'Anónimo') + '</span></summary><div class="in">' +
+    '<div class="perfil"><label for="com-pub" style="flex:1">Compartir</label>' + info("compartir") +
+    '<input id="com-pub" type="checkbox" role="switch" data-comp="1"' + (c.publico ? ' checked' : '') + '></div>' +
+    '<div class="wfield"><label for="com-alias">Tu alias</label><input id="com-alias" data-alias="1" maxlength="24" value="' +
+    esc(c.alias || "") + '" placeholder="' + (falta ? 'ponlo aquí' : 'alias') + '"></div></div></details></div>';
+  return h;
 }
+function pintaSocial(){
+  /* si estás escribiendo el alias no se repinta: se perdería lo escrito */
+  var a = document.activeElement;
+  if(a && a.id === "com-alias") return;
+  view.innerHTML = vRango() + vComunidad();
+}
+function vSocial(){
+  view.innerHTML = vRango() + vComunidad();
+  cargaComunidad();
+}
+document.addEventListener("toggle", function(ev){
+  var k = ev.target.dataset && ev.target.dataset.ab;
+  if(k) socAb[k] = ev.target.open ? 1 : 0;
+}, true);
 
 /* ---------- felicitación al cerrar ---------- */
 function felicita(f, L, nApuntes, cerroFase, extra){
@@ -3467,7 +3595,7 @@ function felicita(f, L, nApuntes, cerroFase, extra){
     '<div class="kpis">' +
       '<div class="kpi"><b>' + r + '</b><small>semanas seguidas</small></div>' +
       '<div class="kpi"><b>' + tot + '</b><small>sesiones</small></div>' +
-      '<div class="kpi"><b>' + puntuacion().puntos + '</b><small>puntos</small></div>' +
+      '<div class="kpi"><b>' + fuegoPts(puntuacion().puntos) + '</b><small>puntos</small></div>' +
     '</div>' +
     (extra.salvada ? '<div class="avisofel">Has gastado un escudo para salvar la semana pasada. ' +
       'Te ' + (state.escudos === 1 ? "queda 1" : "quedan " + state.escudos) + '.</div>' : '') +
@@ -3945,12 +4073,11 @@ function nNombre(c){
 function nutHTML(){
   if(!nube || !sesionNube){
     return '<div class="sect"><div class="card nut"><b>Lo que comes frente a lo que gastas</b>' +
-      '<p class="expl">Entra en tu cuenta, en Ajustes, para apuntar comidas y ver el semáforo. ' +
-      'La guía y los suplementos los tienes arriba.</p></div></div>';
+      '<button class="btn primary" style="margin-top:12px" data-go="aj" data-sect="sect-cuenta">Entrar en mi cuenta</button></div></div>';
   }
   if(!aprobado()){
     return '<div class="sect"><div class="card nut"><b>Registro de comidas</b>' +
-      '<p class="expl">Se activa cuando aprueben tu cuenta. Mientras, tienes la guía y los suplementos arriba.</p></div></div>';
+      '<p class="expl">Se activa al aprobarse tu cuenta.</p></div></div>';
   }
   if(!nut.cargado){ nCarga().then(nPinta); return '<div class="sect"><div class="card nut"><p class="expl" style="margin:0">Cargando tus comidas…</p></div></div>'; }
   if(nut.falta) return '<div class="sect"><div class="card nut"><b>Registro de comidas</b><p class="expl">Se está activando. Vuelve en un rato.</p></div></div>';
@@ -3961,17 +4088,17 @@ function nutHTML(){
 
   /* la semana: el semáforo de fondo y qué hacer */
   var a = nAnalisis();
-  h += '<div class="sect"><div class="eyebrow">Tu semana</div><div class="card nut">';
+  h += '<div class="sect"><div class="eyebrow">Tu semana' + info("semaf") + '</div><div class="card nut">';
   if(a.principal){
     var col = a.principal.col;
     h += '<div class="sema">' + nLuz(col.c, true) + '<div><b>' + col.t + '</b><small>' +
       (a.principal.por === "bascula"
-        ? (a.tend.kgSem >= 0 ? "+" : "") + Math.round(a.tend.kgSem * 1000) + " g a la semana en " + a.tend.dias + " días. Manda la báscula."
-        : "Media de " + a.sem.n + " días: " + nMil(a.sem.kcal) + " comidas, " + nMil(a.sem.gasto) + " gastadas") +
+        ? (a.tend.kgSem >= 0 ? "+" : "") + Math.round(a.tend.kgSem * 1000) + " g a la semana en " + a.tend.dias + " días"
+        : nMil(a.sem.kcal) + " comidas, " + nMil(a.sem.gasto) + " gastadas") +
       '</small></div></div>';
 
   }else{
-    h += '<div class="sema">' + nLuz("off", true) + '<div><b>Semáforo en espera</b><small>Con 3 días apuntados se enciende.</small></div></div>';
+    h += '<div class="sema">' + nLuz("off", true) + '<div><b>Semáforo en espera</b><small>Faltan días apuntados</small></div></div>';
   }
   h += '</div>';
   if(a.rec.length){
@@ -4048,7 +4175,7 @@ function nDiaHTML(){
   var h = '<div class="card nut" style="margin-top:10px">';
   h += '<div class="sema">' + nLuz(d.col && d.col.c !== "curso" ? d.col.c : "off", true) + '<div><b>' +
     esc(hoy ? "Hoy, " + nFechaLarga(f).toLowerCase() : nFechaLarga(f)) + '</b><small>' +
-    (d.col ? d.col.t : (hoy ? "Apunta lo que vayas comiendo en su cajita." : "Sin comidas apuntadas.")) + info("objdia") + '</small></div></div>';
+    (d.col ? d.col.t : (hoy ? "Nada apuntado" : "Nada apuntado")) + info("objdia") + '</small></div></div>';
 
   var fuente = d.g.fuente === "Apple Salud y tu basal" ? "Apple Salud" : d.g.fuente.replace(", con tu entreno", "");
   /* el objetivo va en la i: con el gasto de ese día o, hoy, con tu gasto medio */
@@ -4066,10 +4193,6 @@ function nDiaHTML(){
     '<div><small>Gastado</small><b>' + nMil(d.g.kcal) + '</b><em>' + esc(fuente) + '</em></div>' +
     '<div class="' + (d.col ? d.col.c : "") + '"><small>' + (d.bal === null ? "Balance" : d.bal >= 0 ? "Superávit" : "Déficit") +
     '</small><b>' + (d.bal === null ? "–" : nSigno(d.bal)) + '</b><em>kcal</em></div></div>';
-
-  if(false){
-    h += '<p class="expl">Hoy ' + esc(d.g.base) + ' lleva ' + nMil(d.g.real) + ' kcal y el día sigue. Para el balance uso la media de tus últimos días completos.</p>';
-  }
 
   var pObj = Math.round(pesoCorp() * 1.6), pp = Math.min(100, Math.round(d.s.prot / Math.max(1, pObj) * 100));
   h += '<div class="hoy-n"><div class="hoy-t"><b>Proteína ' + d.s.prot + ' g</b><span>objetivo ' + pObj + ' g</span></div>' +
@@ -4156,24 +4279,22 @@ function nAjustesHTML(){
   h += '<label>Altura, cm<input data-ncfg="alt" inputmode="numeric" value="' + c.alt + '"></label>';
   h += '<label>Mantenimiento, kcal (si lo sabes)<input data-ncfg="mant" inputmode="numeric" placeholder="lo calculo yo" value="' + (c.mant || "") + '"></label>';
 
-  h += '<div class="ncon"><b>WHOOP</b>';
+  h += '<div class="ncon"><b>WHOOP' + info("whoop") + '</b>';
   if(w){
     h += '<p class="expl">Conectado' + (w.ultima_sync ? ', al día de ' + new Date(w.ultima_sync).toLocaleString("es-ES", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : '') +
-      '. Trae el gasto total de cada día.</p>' + (w.detalle && w.detalle !== "conectado" ? '<p class="expl">' + esc(w.detalle) + '</p>' : '') +
+      '</p>' + (w.detalle && w.detalle !== "conectado" ? '<p class="expl">' + esc(w.detalle) + '</p>' : '') +
       '<button class="btn sm ghost" data-n="whoop-off">Desconectar</button>';
   }else{
-    h += '<p class="expl">Trae el gasto total del día, entrenos incluidos. Es lo más completo.</p>' +
-      '<button class="btn sm" data-n="whoop-on">Conectar WHOOP</button>';
+    h += '<button class="btn sm" data-n="whoop-on">Conectar WHOOP</button>';
   }
-  h += '</div><div class="ncon"><b>Apple Salud</b>';
+  h += '</div><div class="ncon"><b>Apple Salud' + info("applesalud") + '</b>';
   if(ap && ap.token){
     h += '<p class="expl">' + (ap.ultima_sync ? 'Recibido el ' + new Date(ap.ultima_sync).toLocaleString("es-ES", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) + '.' : 'Esperando el primer envío del atajo.') + '</p>' +
       '<p class="expl">Tu código para el atajo:</p><code class="ncod">' + esc(ap.token) + '</code>' +
       '<div class="nbtns"><button class="btn sm" data-n="apple-copia">Copiar código</button>' +
       (window.CUADERNO_ATAJO ? '<a class="btn sm" href="' + window.CUADERNO_ATAJO + '">Instalar atajo</a>' : '') + '</div>';
   }else{
-    h += '<p class="expl">Para iPhone sin WHOOP. Un atajo manda tu energía activa, la de reposo y el peso.</p>' +
-      '<button class="btn sm" data-n="apple-on">Conectar Apple Salud</button>';
+    h += '<button class="btn sm" data-n="apple-on">Conectar Apple Salud</button>';
   }
   h += '</div></div></details>';
   return h;
@@ -4540,10 +4661,10 @@ function vCom(){
 
 function guiaComHTML(kg){
   var pMin = Math.round(kg * 1.6), pMax = Math.round(kg * 2);
-  var h = '<div class="sect"><div class="eyebrow">Comer construye lo que el entreno rompe</div>';
+  GLOSARIO.protg = {t:"Tu proteína", d:"De 1,6 a 2 g por kilo de peso, con tus " + nf(kg) + " kg. El peso se cambia en Ajustes."};
+  var h = '<div class="sect"><div class="eyebrow">Lo básico</div>';
   h += '<div class="card">' + ilus("proteina_comida") + comCab("prote", "Proteína", "La base, lo único obligatorio") +
-    '<div class="gran"><b>' + pMin + ' a ' + pMax + '</b><span>g al día</span></div>' +
-    '<p class="expl">1,6 a 2 g por kilo, con tus ' + nf(kg) + ' kg de Ajustes.</p>' +
+    '<div class="gran"><b>' + pMin + ' a ' + pMax + '</b><span>g al día' + info("protg") + '</span></div>' +
     '<div class="chips" style="margin-top:10px"><span class="chip">Pechuga, 30 g</span><span class="chip">3 huevos, 20 g</span>' +
     '<span class="chip">Yogur griego, 10 g</span><span class="chip">Legumbres</span></div>' +
     comPlegable("Cuándo tomarla", [
@@ -4560,7 +4681,7 @@ function supHTML(kg){
 
   h += '<div class="card">' + ilus("creatina") + comCab("crea", "Creatina", "La única que compensa") +
     '<div class="gran"><b>5 g</b><span>al día</span></div>' +
-    '<p class="expl">Monohidrato, todos los días, entrenes o no.</p>' +
+    '<div class="chips" style="margin-top:10px"><span class="chip">Monohidrato</span><span class="chip">Entrenes o no</span></div>' +
     comPlegable("Qué esperar", [
       "Unas repeticiones más con el mismo peso y algo más de músculo con los meses.",
       "Hasta 1 kg más las primeras semanas: es agua en el músculo, no grasa.",
@@ -4582,7 +4703,7 @@ function supHTML(kg){
 
   h += '<div class="card" style="margin-top:10px">' + ilus("magnesio") + comCab("magne", "Magnesio bisglicinato", "Para dormir mejor") +
     '<div class="gran"><b>200 a 300</b><span>mg al día</span></div>' +
-    '<p class="expl">De magnesio elemental, de media a una hora antes de acostarte.</p>' +
+    '<div class="chips" style="margin-top:10px"><span class="chip">Magnesio elemental</span><span class="chip">30 a 60 min antes de dormir</span></div>' +
     comPlegable("Por qué y qué esperar", [
       "Dormir es donde el músculo se construye.",
       "El bisglicinato se absorbe bien, no revuelve la tripa y la glicina relaja.",
@@ -4595,12 +4716,10 @@ function supHTML(kg){
     botonCompra("magnesio bisglicinato quelado elemental", "Ver magnesio en Amazon") + '</div>';
 
   h += '<div class="card" style="margin-top:10px">' + ilus("fuerza_opcionales") + '<div class="com-h"><div><b>Solo en el bloque de fuerza</b>' +
-    '<small>Opcionales, no hacen falta el resto del año</small></div></div><ul class="nrec">' +
-    '<li>Cafeína: 3 mg por kilo una hora antes, unos <b>' + Math.round(kg * 3) + ' mg</b>, un café largo o dos cortos. Si entrenas de noche, no.</li>' +
-    '<li>Para los tendones: 15 g de gelatina o colágeno con vitamina C una hora antes de entrenar. Evidencia preliminar, pero barata e inocua.</li></ul></div></div>';
-
-  h += '<div class="sect"><p class="expl" style="margin:0"><b>Lo demás, no lo necesitas.</b> ' +
-    'Quemagrasas, aminoácidos y boosters son dinero tirado para un natural.</p></div>';
+    '<small>Opcionales</small></div></div>' +
+    comPlegable("Cafeína, " + Math.round(kg * 3) + " mg", ["3 mg por kilo, una hora antes: un café largo o dos cortos.", "Si entrenas de noche, no."]) +
+    comPlegable("Colágeno, 15 g", ["Para los tendones. Gelatina o colágeno con vitamina C, una hora antes de entrenar.", "Evidencia preliminar, pero barata e inocua."]) +
+    '</div></div>';
   h += avisoPie(true);
   return h;
 }
@@ -4666,7 +4785,7 @@ function comidaCicloHTML(kg){
 }
 
 function cuentaHTML(){
-  var h = '<div class="sect"><div class="eyebrow">Tu cuenta</div><div class="card">';
+  var h = '<div class="sect" id="sect-cuenta"><div class="eyebrow">Tu cuenta' + info("cuenta") + '</div><div class="card">';
 
   /* dentro de Claude manda la cuenta de Claude */
   if(window.claude){
@@ -4685,9 +4804,9 @@ function cuentaHTML(){
     var pend = acceso === "pendiente", deneg = acceso === "denegado";
     h += '<div class="rm" style="padding-top:0"><div class="avat"></div>' +
       '<div class="rm-n">' + esc(cuenta.nombre) + '<small>' +
-      (pend  ? "Pendiente de aprobación, guardando en este dispositivo"
-     : deneg ? "Sin acceso, guardando en este dispositivo"
-             : "Guardado en tu cuenta, en todos tus dispositivos") + '</small></div></div>';
+      (pend  ? "Pendiente de aprobación"
+     : deneg ? "Sin acceso"
+             : "Guardado en tu cuenta") + '</small></div></div>';
     if(pend){
       h += '<div class="flag deload" style="margin-top:10px"><div class="ic">!</div><div>' +
         '<h3>Tu cuenta está pendiente</h3>' +
@@ -4707,9 +4826,7 @@ function cuentaHTML(){
 
   /* con la nube disponible, pero sin entrar */
   if(nube){
-    h += '<p class="expl" style="margin:0 0 11px">Con cuenta, tu entreno está en todos tus dispositivos. ' +
-      'Sin ella, funciona igual y guarda aquí.</p>' +
-      '<div class="campo"><label for="au-mail">Correo</label>' +
+    h += '<div class="campo"><label for="au-mail">Correo</label>' +
       '<input id="au-mail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></div>' +
       '<div class="campo"><label for="au-pass">Contraseña</label>' +
       '<input id="au-pass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div>' +
@@ -4722,9 +4839,7 @@ function cuentaHTML(){
 
   /* sin nube configurada: solo este navegador */
   h += '<div class="rm" style="padding-top:0"><div class="avat"></div>' +
-    '<div class="rm-n">Este dispositivo<small>Guardado en este navegador</small></div></div>' +
-    '<p class="expl" style="margin:0">Se guarda en este navegador y nadie más lo ve. ' +
-    'Si lo borras, empiezas de cero: guarda tu código.</p>';
+    '<div class="rm-n">Este dispositivo<small>Guardado en este navegador</small></div></div>';
   return h + '</div></div>';
 }
 
@@ -4735,28 +4850,24 @@ function grupo(ico, t, sub, cuerpo){
 function vAjustes(){
   var p = state.pos, dp = diasPlan(), g1 = "", g2 = "", g3 = "", g4 = "";
 
-  g1 += '<div class="sect" id="sect-dias"><div class="eyebrow">Tus días</div><div class="card">' +
+  g1 += '<div class="sect" id="sect-dias"><div class="eyebrow">Tus días' + info("dias") + '</div><div class="card">' +
     '<div class="dias" data-dias="1">' + [1,2,3,4,5,6,7].map(function(n){
       var on = dp.indexOf(n) > -1;
       return '<button class="dia' + (on ? " on" : "") + '" data-v="' + n + '" ' +
         'aria-pressed="' + on + '" aria-label="' + NOMBREDIA[n] + '">' + LETRADIA[n] + '</button>';
-    }).join("") + '</div>' +
-    '<p class="expl">' + dp.length + (dp.length === 1 ? ' día' : ' días') + ' por semana: ' +
-    dp.map(function(n){ return NOMBREDIA[n]; }).join(", ") + '. Con tres basta.</p>' +
-    '<p class="expl">Cada 4 semanas cumplidas ganas un escudo.' + info("escudo") + '</p></div></div>';
+    }).join("") + '</div></div></div>';
 
   g1 += '<div class="sect"><div class="eyebrow">Sesiones por semana</div><div class="card stack">' +
-    '<div><b>A y B</b><p class="expl" style="margin:2px 0 8px">Cuerpo entero, cada grupo dos veces.</p>' +
+    '<div><div class="fila-i">A y B' + info("rutab") + '</div>' +
     '<div class="seg" data-seg="AB">' + [3,4,5].map(function(n){
       return '<button data-v="' + n + '" aria-pressed="' + (state.porSemana.AB === n) + '">' + n + '</button>';
     }).join("") + '</div></div>' +
-    '<div><b>A, B y C</b><p class="expl" style="margin:2px 0 8px">Empuje, tirón y pierna. Con 3, cada grupo una vez.</p>' +
+    '<div><div class="fila-i">A, B y C' + info("rutabc") + '</div>' +
     '<div class="seg" data-seg="ABC">' + [3,4,5,6].map(function(n){
       return '<button data-v="' + n + '" aria-pressed="' + (state.porSemana.ABC === n) + '">' + n + '</button>';
     }).join("") + '</div></div></div></div>';
 
-  g1 += '<div class="sect"><div class="eyebrow">Orden de los entrenos</div><div class="card stack">' +
-    '<p class="expl" style="margin:0">Arrastra los cuadrados.</p>';
+  g1 += '<div class="sect"><div class="eyebrow">Orden de los entrenos' + info("orden") + '</div><div class="card stack">';
   [["AB", "A y B"], ["ABC", "A, B y C"]].forEach(function(r){
     var act = ordenDe(r[0]);
     g1 += '<div><b>' + esc(r[1]) + '</b>' +
@@ -4765,19 +4876,17 @@ function vAjustes(){
         return '<button class="ordcuadro' + (k === 0 ? " primero" : "") + '" data-l="' + x + '" tabindex="0" ' +
           'aria-label="Entreno ' + x + ', posición ' + (k + 1) + ' de ' + act.length + '">' +
           '<span class="ordpos">' + (k + 1) + 'º</span><span class="ordletra">' + x + '</span></button>';
-      }).join("") + '</div>' +
-      '<p class="expl ordtxt" style="margin:8px 0 0">Empiezas por el ' + act[0] +
-      ', luego el ' + act.slice(1).join(", luego el ") + ', y vuelta a empezar.</p></div>';
+      }).join("") + '</div></div>';
   });
   g1 += '</div></div>';
 
-  g1 += '<div class="sect"><div class="eyebrow">Tu peso corporal</div><div class="card">' +
-    '<div class="rm" style="padding-top:0"><div class="rm-n">Peso corporal' +
-    '<small>Para el lastre de las dominadas y la proteína</small></div>' +
+  g1 += '<div class="sect"><div class="eyebrow">Tu cuerpo y tu barra</div><div class="card">' +
+    '<div class="rm" style="padding-top:0"><div class="rm-n">Peso corporal' + info("pesocorp") + '</div>' +
     '<input inputmode="decimal" id="peso-corp" value="' + nf(pesoCorp()) + '" ' +
-    'aria-label="Tu peso corporal"><span class="u">kg</span></div></div></div>';
+    'aria-label="Tu peso corporal"><span class="u">kg</span></div>' +
+    '<div class="rm" style="padding-bottom:0"><div class="rm-n">Barra' + info("barra") + '</div><b class="mono">' + nf(BARRA) + '</b><span class="u">kg</span></div></div></div>';
 
-  g1 += '<div class="sect"><div class="eyebrow">Dónde estoy</div><div class="card stack">' +
+  g1 += '<div class="sect"><div class="eyebrow">Dónde estoy' + info("donde") + '</div><div class="card stack">' +
     '<div class="row"><div style="flex:1"><label class="expl" for="selF">Fase</label>' +
     '<select id="selF" class="btn" style="margin-top:4px">' + FASES.map(function(f, i){
       return '<option value="' + i + '"' + (i === p.f ? " selected" : "") + '>' + esc(f.n) + '</option>';
@@ -4786,32 +4895,23 @@ function vAjustes(){
     '<select id="selS" class="btn" style="margin-top:4px">' +
     Array.apply(null, {length:fase(p.f).sem}).map(function(_, i){
       return '<option value="' + i + '"' + (i === p.s ? " selected" : "") + '>' + (i + 1) + '</option>';
-    }).join("") + '</select></div></div>' +
-    '<p class="expl" style="margin:0">Solo si te saltas semanas.</p></div></div>';
-
-  g1 += '<div class="sect"><div class="eyebrow">Material</div><div class="card">' +
-    '<p class="expl" style="margin:0">La barra pesa ' + nf(BARRA) + ' kg y va incluida: 80 kg son la barra y 30 por lado.</p>' +
-    '<p class="expl">Si tu barra pesa otra cosa, resta la diferencia.</p></div></div>';
+    }).join("") + '</select></div></div></div></div>';
 
   /* avisos */
-  g2 += '<div class="sect" id="sect-aviso"><div class="eyebrow">Fuera de la app</div><div class="card">';
+  g2 += '<div class="sect" id="sect-aviso"><div class="eyebrow">Fuera de la app' + info("avisofuera") + '</div><div class="card">';
   var pOK = ("Notification" in window) && ("PushManager" in window) && ("serviceWorker" in navigator);
   if(pushGuardado() && !pushActivo()){
-    g2 += '<p class="expl" style="margin:0 0 10px"><b>Los avisos no llegan.</b> ' +
-      'El servidor no ha respondido la última vez.</p>' +
+    g2 += '<p class="expl" style="margin:0 0 10px"><span class="chip test">No llegan</span></p>' +
       '<div class="row"><button class="btn primary" style="flex:1" data-push="on">Volver a activar</button>' +
       '<button class="btn" style="flex:1" data-push="off">Quitarlos</button></div>';
   }else if(pushGuardado()){
-    g2 += '<p class="expl" style="margin:0 0 10px"><b>Activado.</b> El final del descanso llega aunque estés en otra app.</p>' +
-      '<p class="expl" style="margin:0 0 10px">Tarda hasta 15 segundos. En silencio, vibra.</p>' +
+    g2 += '<p class="expl" style="margin:0 0 10px"><span class="chip ok">Activado</span></p>' +
       '<div class="row"><button class="btn primary" style="flex:1" data-push="test">Probar aviso</button>' +
       '<button class="btn" style="flex:1" data-push="off">Quitarlo</button></div>';
   }else{
     /* los avisos propios son la vía principal; ntfy queda solo para quien ya lo tenía */
-    g2 += '<p class="expl" style="margin:0 0 10px">Para que el final del descanso te llegue aunque estés en WhatsApp o con el móvil bloqueado.</p>' +
-      (pOK ? '<button class="btn primary" data-push="on">Activar avisos</button>'
-           : '<p class="expl" style="margin:0">Abre la app desde su icono de la pantalla de inicio: en Safari a pelo el iPhone no deja avisar. ' +
-             'Para ponerla: Compartir, Añadir a pantalla de inicio.</p>');
+    g2 += (pOK ? '<button class="btn primary" data-push="on">Activar avisos</button>'
+           : '<b>Abre la app desde su icono</b>' + info("avisoicono"));
     if(state.ntfy) g2 += '<p class="expl" style="margin:10px 0 0">Ahora te avisa ntfy (canal <b>' + state.ntfy + '</b>). ' +
       'Al activar los avisos propios deja de usarse.</p>' +
       '<div class="row" style="margin-top:8px"><button class="btn" style="flex:1" data-ntfy="test">Probar ntfy</button>' +
@@ -4819,23 +4919,20 @@ function vAjustes(){
   }
   g2 += '<p class="expl" id="push-estado" style="margin:8px 0 0"></p></div></div>';
 
-  g2 += '<div class="sect"><div class="eyebrow">Cronómetro</div><div class="card">' +
+  g2 += '<div class="sect"><div class="eyebrow">Cronómetro' + info("crono") + '</div><div class="card">' +
     '<div class="row">' + [90,105,120,180].map(function(s){
       return '<button class="btn sm" style="flex:1" data-timer="' + s + '">' + mmss(s) + '</button>';
-    }).join("") + '</div>' +
-    '<p class="expl">Arranca solo al marcar una serie y suena por encima de tu música.</p>' +
-    '<p class="expl">En modo silencio no suena: es la regla del iPhone.</p></div></div>';
+    }).join("") + '</div></div></div>';
 
   /* cuenta y datos */
   g3 += cuentaHTML();
-  g3 += '<div class="sect"><div class="eyebrow">Descargar la progresión</div><div class="card">' +
+  g3 += '<div class="sect"><div class="eyebrow">Descargar la progresión' + info("descargas") + '</div><div class="card">' +
     '<div class="row"><button class="btn primary" style="flex:1" id="dl-marcas">Maximales</button>' +
     '<button class="btn" style="flex:1" id="dl-ses">Sesiones</button>' +
     '<button class="btn" style="flex:1" id="dl-series">Series</button></div>' +
-    '<p class="expl" id="dl-estado">Se abren en Excel.</p>' +
+    '<p class="expl" id="dl-estado"></p>' +
     '<textarea id="dl-caja" class="caja" readonly hidden aria-label="Datos para copiar"></textarea></div></div>';
-  g3 += '<div class="sect"><div class="eyebrow">Cambiar de dispositivo</div><div class="card">' +
-    '<p class="expl" style="margin:0 0 10px">Copia el código y pégalo en el otro móvil.</p>' +
+  g3 += '<div class="sect"><div class="eyebrow">Cambiar de dispositivo' + info("codigo") + '</div><div class="card">' +
     '<div class="row"><button class="btn primary" style="flex:1" id="cod-sacar">Copiar mi código</button>' +
     '<button class="btn" style="flex:1" id="cod-meter">Pegar un código</button></div>' +
     '<p class="expl" id="cod-estado"></p>' +
@@ -4849,14 +4946,14 @@ function vAjustes(){
     [["oscuro","Oscuro"],["claro","Claro"],["sistema","Sistema"]].map(function(t){
       return '<button data-v="' + t[0] + '" aria-pressed="' + (tema === t[0]) + '">' + t[1] + '</button>';
     }).join("") + '</div></div>';
-  g4 += '<div class="sect"><div class="eyebrow">Llevártela al móvil</div><div class="card">' +
-    '<ol class="guia" style="margin-bottom:8px">' +
+  g4 += '<div class="sect"><details class="fold" style="margin:0"><summary>Instalarla en el móvil</summary><div class="in">' +
+    '<ol class="guia" style="margin:0">' +
     '<li><b>iPhone</b><span>En Safari: Compartir y Añadir a pantalla de inicio.</span></li>' +
     '<li><b>Android</b><span>En Chrome: menú de tres puntos, Instalar aplicación.</span></li>' +
-    '<li><b>Ordenador</b><span>En Chrome o Edge, el icono de instalar de la barra.</span></li></ol>' +
-    '<p class="expl">Funciona sin cobertura. Instalada empieza vacía: sin cuenta, copia antes tu código.</p></div></div>';
+    '<li><b>Ordenador</b><span>En Chrome o Edge, el icono de instalar de la barra.</span></li>' +
+    '<li><b>Sin cuenta</b><span>Instalada empieza vacía: copia antes tu código.</span></li></ol></div></details></div>';
   g4 += '<div class="sect"><div class="eyebrow">Versión</div><div class="card">' +
-    '<p class="expl" style="margin:0 0 10px">Tienes la del ' + VERSION + '.</p>' +
+    '<p class="expl" style="margin:0 0 10px">' + VERSION + '</p>' +
     '<button class="btn" data-actualiza="1">Buscar actualización</button>' +
     '<p class="expl" id="ver-estado" style="margin:8px 0 0"></p>' +
     '<details class="fold"><summary>Créditos</summary><div class="in"><p class="note" style="margin:0">' +
@@ -5342,7 +5439,7 @@ document.addEventListener("click", function(ev){
     return;
   }
   if((el = ev.target.closest("[data-timer]"))){ startTimer(+el.dataset.timer, "Descanso", ""); return; }
-  if((el = ev.target.closest(".tab"))){ tab = el.dataset.t; render(); return; }
+  if((el = ev.target.closest(".tab,.engr"))){ tab = el.dataset.t; render(); window.scrollTo(0, 0); return; }
   if((el = ev.target.closest("[data-info]"))){ abreInfo(el.dataset.info); return; }
   if((el = ev.target.closest("[data-bloque]"))){ abreBloque(+el.dataset.bloque); return; }
   if(ev.target.id === "b-sig"){
@@ -5676,10 +5773,11 @@ document.addEventListener("change", function(ev){
       var al = String(ev.target.value || "").replace(/\s+/g, " ").trim().slice(0, 24);
       state.com.alias = al.length >= 2 ? al : "";
     }
+    save(); cargaComunidad(true); render();
     if(state.com.publico && !state.com.alias){
       var ia = document.getElementById("com-alias"); if(ia) ia.focus();
     }
-    save(); cargaComunidad(true); render(); return;
+    return;
   }
   if(ev.target.id === "selF"){ state.pos.f = +ev.target.value; state.pos.s = 0; state.pos.e = 0; save(); render(); }
   if(ev.target.id === "selS"){ state.pos.s = +ev.target.value; state.pos.e = 0; save(); render(); }
@@ -5782,10 +5880,10 @@ var ICON = {
   prog:'<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>',
   rm:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
   com:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 7 0 9v9"/>',
-  aj:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'
+soc:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.300a6.500 6.500 0 0 1 3.500 5.700"/>'
 };
 document.getElementById("tabs").innerHTML =
-  [["hoy","Hoy"],["prog","Progreso"],["rm","Marcas"],["com","Comida"],["aj","Ajustes"]]
+  [["hoy","Hoy"],["prog","Progreso"],["rm","Marcas"],["com","Comida"],["soc","Comunidad"]]
   .map(function(t){
     return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="false">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[t[0]] + '</svg>' + t[1] + '</button>';
