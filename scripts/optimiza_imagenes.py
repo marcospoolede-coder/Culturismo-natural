@@ -76,6 +76,9 @@ def main(carpeta):
             c = round(min(im.size) * 0.62)
             x, y = (im.width - c) // 2, (im.height - c) // 2
             im = im.crop((x, y, x + c, y + c))
+        if grupo == "rangos":  # de la cabeza al muslo: en pequeño es donde se ve el músculo
+            im = im.crop((round(im.width * .2), round(im.height * .05),
+                          round(im.width * .8), round(im.height * .65)))
         im = recorta(im, w, h)
         q, peso = guarda(im, out, kb, jpg)
         aviso = "" if peso <= kb else "  (pasa del máximo, simplifica la imagen)"

@@ -90,6 +90,8 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 15. Añadido: 10 rangos por encima de Semidiós, cada uno con su medalla: Héroe (105), Argonauta (115), Aquiles (125), Heracles (140), Titán (155), Atlas (170), Dios del Olimpo (185), Ares (200), Zeus (225) e Inmortal (250).
 16. Añadido: un personaje por rango que gana músculo según subes, en la tarjeta de tu puntuación y en el desplegable «Los 17 rangos». De momento es un muñeco dibujado; los encargos de las imágenes están en IMAGENES.md, apartado 10.
 
+17. Añadido (24 dic): fotos de los 10 primeros personajes, de Aspirante a Aquiles, recortadas de la cabeza al muslo. Faltan los 7 de arriba, de Heracles a Inmortal, que siguen dibujados.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

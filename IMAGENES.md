@@ -204,6 +204,10 @@ Mientras no estén, la app dibuja un muñeco que gana músculo. Cuando estén, s
 `python3 scripts/optimiza_imagenes.py <carpeta>` (400 x 500, menos de 35 KB) y se apuntan en
 `RANGO_FOTO` de `index.html`.
 
+Hechas el 24 de diciembre las 10 primeras (de `r0` a `r125`), con acabado realista sobre pedestal
+de mármol. Faltan 7: `r140`, `r155`, `r170`, `r185`, `r200`, `r225` y `r250`. Para que casen, se
+piden adjuntando la foto de Aquiles (`hero_griego_10`) como referencia.
+
 ```
 Vas a crear una serie de 17 retratos de personaje para la escala de rangos de
 una app de entrenamiento de fuerza. Haz una imagen cada vez, en orden, y

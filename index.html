@@ -568,12 +568,13 @@
   .mn .mn-l{fill:#D9B44A} .mn .mn-h{fill:#D9B44A; opacity:.25}
   .rango-mn{width:64px; height:auto; flex:none}
   img.rfoto{aspect-ratio:4/5; object-fit:cover; border-radius:12px; background:#101214}
-  img.rango-mn{width:76px}
+  img.rango-mn{width:92px}
+  .rangos img.rfoto{width:100%; display:block; margin:0 0 5px}
   .rangos{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
   .rangos div{text-align:center; font-size:12px; line-height:1.25; color:var(--ink-2)}
   .rangos div b{display:block; color:var(--ink); font-size:12.5px}
   .rangos .mn{width:100%; height:auto; max-width:72px; margin:0 auto 2px; display:block}
-  .rangos .off{opacity:.35}
+  .rangos .off{opacity:.55}
   .rangos .yo b{color:var(--accent)}
   .rm input{width:86px; padding:10px 9px; border-radius:11px; border:1px solid var(--line-2);
             background:var(--surface-2); font-size:17px; font-weight:700; text-align:right}
@@ -908,7 +909,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 13:00";
+var VERSION = "24 de diciembre de 2026, 17:30";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -3356,7 +3357,7 @@ function monigote(m, cls, op){
    (desde Dios del Olimpo) llevan laurel y el último, halo. Si algún día hay
    foto (IMAGENES.md, apartado 10), se apunta en RANGO_FOTO, p. ej. {r25:1},
    y sale img/rangos/r25.webp en su lugar */
-var RANGO_FOTO = {};
+var RANGO_FOTO = {r0:1, r25:1, r40:1, r55:1, r70:1, r85:1, r95:1, r105:1, r115:1, r125:1};
 function monigoteRango(x, cls){
   var i = RANGOS.indexOf(x), id = "r" + x.n;
   if(RANGO_FOTO[id]) return '<img class="rfoto ' + cls + '" src="img/rangos/' + id + '.webp" alt="" loading="lazy">';
