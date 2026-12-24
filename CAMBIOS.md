@@ -100,6 +100,9 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 22. Cambiado (24 dic): en el calendario de Progreso el bloque de fuerza va en azul (antes en rojo) y solo salen las semanas del mes. La evolución por ciclo de Marcas se abre ejercicio a ejercicio.
 23. Arreglado (24 dic): los días de Ajustes se salían de la tarjeta en el móvil, la medalla nueva salía en gris al cerrar un entreno y al cambiar de pestaña no se volvía arriba.
 
+24. Añadido (24 dic): fotos de los 7 personajes de arriba, de Heracles a Inmortal. Ya están los 17. El Inmortal va recortado por la cintura.
+25. Añadido (24 dic): fotos de 10 medallas de puntuación, de Efebo a Heracles. Faltan 9, que siguen dibujadas: p155, p170, p185, p200, p225, p250, c100, f75 y sube10.
+
 ## Pendiente
 
 - Probarla en el iPhone durante un entreno y recoger los cambios numerados por pestaña.

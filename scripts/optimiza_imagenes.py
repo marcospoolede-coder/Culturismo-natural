@@ -29,6 +29,15 @@ G = {  # grupo: (carpeta, ancho, alto, KB máximos, nombres)
                                                    "r140 r155 r170 r185 r200 r225 r250"),
     "compartir":  ("img",           1200, 630, 150, "compartir"),
 }
+# encuadre de cada personaje: x, y y lado, en fracción de la imagen (4:5). Por
+# defecto, de la cabeza al muslo; los de arriba llevan objetos y necesitan más aire
+ENCUADRE = {
+    "r140": (.18, .02, .60), "r155": (.11, .00, .80), "r170": (.17, .01, .66), "r185": (.19, .01, .62),
+    "r200": (.10, .00, .68), "r225": (.12, .00, .64),
+    "r250": (.225, .015, .45),  # estatua desnuda: solo de cintura para arriba
+}
+# estas monedas ya casi llenan la imagen: se recorta menos
+MONEDA_LLENA = re.compile(r"^(p\d+|c100|f75|sube10)$")
 DESTINO = {n: (k,) + v[:4] for k, v in G.items() for n in v[4].split()}
 
 
@@ -61,6 +70,8 @@ def main(carpeta):
         if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
             continue
         nombre = re.sub(r"^\d+-", "", f.stem.lower())  # "02-magnesio" -> "magnesio"
+        m = re.match(r"^(r\d+)_", nombre)  # "r155_cracked_stone_titan" -> "r155"
+        nombre = m.group(1) if m else nombre
         d = DESTINO.get(nombre)
         if not d:
             raras.append(f.name); continue
@@ -73,12 +84,13 @@ def main(carpeta):
         out = RAIZ / sub / (nombre + (".jpg" if jpg else ".webp"))
         out.parent.mkdir(parents=True, exist_ok=True)
         if grupo == "logros":  # la moneda sale pequeña: se recorta el centro para agrandarla
-            c = round(min(im.size) * 0.62)
+            c = round(min(im.size) * (.76 if nombre == "p40" else .88 if MONEDA_LLENA.match(nombre) else .62))
             x, y = (im.width - c) // 2, (im.height - c) // 2
             im = im.crop((x, y, x + c, y + c))
         if grupo == "rangos":  # de la cabeza al muslo: en pequeño es donde se ve el músculo
-            im = im.crop((round(im.width * .2), round(im.height * .05),
-                          round(im.width * .8), round(im.height * .65)))
+            ex, ey, lado = ENCUADRE.get(nombre, (.2, .05, .6))
+            im = im.crop((round(im.width * ex), round(im.height * ey),
+                          round(im.width * (ex + lado)), round(im.height * (ey + lado))))
         im = recorta(im, w, h)
         q, peso = guarda(im, out, kb, jpg)
         aviso = "" if peso <= kb else "  (pasa del máximo, simplifica la imagen)"
