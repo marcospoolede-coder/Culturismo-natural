@@ -37,6 +37,8 @@ ENCUADRE = {
     "r250": (.225, .015, .45),  # estatua desnuda: solo de cintura para arriba
 }
 # estas monedas ya casi llenan la imagen: se recorta menos
+# las que se salen de lo normal: cuánto de la imagen se queda
+RECORTE = {"p40": .76, "p185": .76, "p200": .8, "c100": .8, "p155": .96, "p170": .97, "p250": 1}
 MONEDA_LLENA = re.compile(r"^(p\d+|c100|f75|sube10)$")
 DESTINO = {n: (k,) + v[:4] for k, v in G.items() for n in v[4].split()}
 
@@ -84,7 +86,7 @@ def main(carpeta):
         out = RAIZ / sub / (nombre + (".jpg" if jpg else ".webp"))
         out.parent.mkdir(parents=True, exist_ok=True)
         if grupo == "logros":  # la moneda sale pequeña: se recorta el centro para agrandarla
-            c = round(min(im.size) * (.76 if nombre == "p40" else .88 if MONEDA_LLENA.match(nombre) else .62))
+            c = round(min(im.size) * (RECORTE.get(nombre, .88) if MONEDA_LLENA.match(nombre) else .62))
             x, y = (im.width - c) // 2, (im.height - c) // 2
             im = im.crop((x, y, x + c, y + c))
         if grupo == "rangos":  # de la cabeza al muslo: en pequeño es donde se ve el músculo

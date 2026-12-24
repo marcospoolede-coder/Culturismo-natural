@@ -160,6 +160,8 @@ background (#101214), photorealistic, no text, no letters, no logos, 1200x630.
 
 ## 9. Medallas de la puntuación (9), cuadradas
 
+**Hecho el 24 de diciembre de 2026: están todas las medallas, también las de más de 100 puntos.**
+
 16 de diciembre de 2026. Mismo encargo que los logros del apartado 4, cambiando el metal de
 la moneda según la fila. Carpeta `img/logros/`, archivo con el id. Mientras no estén, la app
 las dibuja como monedas con su número. Cuando estén, se apuntan en `MED_FOTO` de `index.html`.

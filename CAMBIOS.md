@@ -109,6 +109,7 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 29. Cambiado (24 dic): el peso vive en Comida, en un solo desplegable con el campo y la gráfica. Antes estaba repetido en Comida y en Progreso.
 30. Cambiado (24 dic): Marcas va entera en desplegables cerrados. «Tus maximales» sale abierto solo cuando toca test o es la semana pico, y avisa si hay marcas por subir.
 31. Quitado (24 dic): en Hoy, los avisos de «Semana pico» y de las sesiones que quedan para cerrar el bloque. El consejo de la semana pico está en la i de las repeticiones.
+32. Añadido (24 dic): las 9 medallas que faltaban. Ya tienen foto los 38 logros.
 
 ## Pendiente
 
