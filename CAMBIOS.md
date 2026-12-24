@@ -106,6 +106,9 @@ Propuesta validada: https://claude.ai/artifact/FYn93TPSg1SHaGVDoxPWEM
 26. Cambiado (24 dic): la clasificación va en porcentaje. El 100 % es Inmortal (250 puntos). En la tabla `comunidad`, la columna puntos guarda ahora ese porcentaje, así que `comunidad_sin_tope.sql` ya no hace falta. Tu tarjeta sigue en puntos.
 27. Cambiado (24 dic): en Comida, las cinco cajitas para apuntar van en el desplegable «Apuntar comidas», con las que llevan algo a la vista. Si lo abres, sigue abierto mientras usas la app.
 28. Cambiado (24 dic): quien está aprobado sale en la clasificación aunque no haya metido sus marcas, con un 0 %. Y si tenías la cuenta pendiente, al volver a la app se entera sola de que ya está aprobada.
+29. Cambiado (24 dic): el peso vive en Comida, en un solo desplegable con el campo y la gráfica. Antes estaba repetido en Comida y en Progreso.
+30. Cambiado (24 dic): Marcas va entera en desplegables cerrados. «Tus maximales» sale abierto solo cuando toca test o es la semana pico, y avisa si hay marcas por subir.
+31. Quitado (24 dic): en Hoy, los avisos de «Semana pico» y de las sesiones que quedan para cerrar el bloque. El consejo de la semana pico está en la i de las repeticiones.
 
 ## Pendiente
 

@@ -712,6 +712,8 @@
   summary.evo-h::after{content:""; width:7px; height:7px; flex:0 0 auto; margin:0 2px 3px 2px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:rotate(45deg)}
   .evo[open] > summary.evo-h::after{transform:rotate(-135deg); margin-bottom:-3px}
   .banner b{white-space:nowrap}
+  .plgs{display:grid; gap:10px}
+  .plgs > details, .plgs > .btn{min-width:0; margin:0 !important}
   .evo-h b{font-size:15.5px; flex:1 1 auto}
   .evo-kg{font-size:17px; font-weight:800; white-space:nowrap}
   .evo-h .chip{white-space:nowrap; padding:4px 8px}
@@ -797,10 +799,6 @@
   .nlist .k b{font-size:16px}
   .nlist .k .pend{color:var(--accent); font-size:14px}
   .nlist .k .err{color:var(--warn); font-size:14px}
-  .npeso{display:flex; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line)}
-  .npeso label{flex:1; font-weight:600; font-size:14.5px}
-  .npeso input{width:90px; padding:9px 10px; border-radius:11px; border:1px solid var(--line-2); background:var(--surface-2); font-size:17px; text-align:right}
-  .npeso span{color:var(--ink-3); font-size:14px}
   .nrec{margin:8px 0 0; padding-left:18px}
   .nrec li{font-size:14.5px; color:var(--ink-2); line-height:1.4; margin-top:6px}
   .nset label{display:flex; flex-direction:column; gap:4px; font-size:13.5px; font-weight:600; color:var(--ink-2); margin-top:10px}
@@ -844,9 +842,7 @@
   .nbal .rojo small,.nbal .rojo em,.nbal .curso small,.nbal .curso em{color:inherit; opacity:.9}
   .ncajas{display:grid; gap:8px}
   details.fold .ncaja .nlist{padding:0; display:block}
-  details.fold .chip{background:var(--surface)}
-  details.fold.cardf > summary .chip{background:var(--surface-2)}
-  details.fold.cardf > summary .chip.ok{background:var(--ok-soft)}
+  details.fold:not(.cardf) > summary .chip{background:var(--surface)}
   .ncaja{border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:var(--surface)}
   .ncaja.vacia{border-style:dashed; background:transparent}
   .ncaja-h{display:flex; align-items:center; gap:10px}
@@ -963,7 +959,7 @@
    del 31 de mayo de 2025 y de las tablas de rutina por microciclo.     */
 
 /* súbela en cada despliegue: la app instalada la compara para avisar de que hay otra */
-var VERSION = "24 de diciembre de 2026, 18:40";
+var VERSION = "24 de diciembre de 2026, 19:10";
 var BARRA = 20;
 var PESO_CORP_DEF = 75;   /* peso corporal por defecto, se cambia en Ajustes */
 function pesoCorp(){ return state.peso > 0 ? state.peso : PESO_CORP_DEF; }
@@ -1675,10 +1671,6 @@ function avanzar(p){
   if(i >= FASES.length){ i = 0; s = 0; e = 0; }   /* el macrociclo se reinicia */
   return {f:i, s:s, e:e};
 }
-function sesionesRestantesFase(p){
-  var f = fase(p.f), pw = porSemana(f);
-  return (f.sem - p.s) * pw - p.e;
-}
 function totalSesiones(){
   var t = 0; FASES.forEach(function(f){ t += f.sem * porSemana(f); }); return t;
 }
@@ -1872,20 +1864,8 @@ function avisos(p){
     h += '<div class="flag test"><div class="ic">1RM</div><div><h3>Toca test de maximales' + info("maximal") + '</h3>' +
       '<button class="act" data-go="rm"><span>Ir al test</span></button></div></div>';
   }
-  if(semanaPico(p)){
-    h += '<div class="flag test"><div class="ic">95</div><div><h3>Semana pico, 95% a 1 repetición' + info("pico") + '</h3>' +
-      '<button class="act" data-go="rm"><span>Registrar marca</span></button></div></div>';
-  }
   if(esDescarga(p) && f.tipo !== "fuerza"){
     h += '<div class="flag deload"><div class="ic">↓</div><div><h3>Semana de descarga' + info("descarga") + '</h3></div></div>';
-  }
-  var r = sesionesRestantesFase(p);
-  if(!tocaTest(p) && r <= 3){
-    var sig = fase(p.f + 1 < FASES.length ? p.f + 1 : 0);
-    h += '<div class="flag info"><div class="ic">' + r + '</div><div><h3>' +
-      (r === 1 ? "Última sesión de " : r + " sesiones para cerrar ") + esc(f.n.toLowerCase()) + '</h3>' +
-      '<p>Luego viene ' + esc(sig.n.toLowerCase()) +
-      (sig.test ? ', con test de marcas antes' : '') + '.</p></div></div>';
   }
   return h;
 }
@@ -2076,7 +2056,8 @@ function vHoy(){
     /* la intensidad y el coeficiente no se enseñan de golpe: van en la i */
     GLOSARIO.semfz = {t:"Semana " + (Math.min(p.s, 6) + 1) + " de 7, al " + w.int,
       d:"Es la intensidad del plan para esta semana. El peso sale de multiplicar tu maximal por " + nf2(w.coef) +
-        ", así que cargas el " + Math.round(w.coef * 100) + "% de tu maximal. Cada semana sube el peso y bajan las repeticiones hasta el pico de la semana 7. Calienta subiendo de 5 en 5 kg."};
+        ", así que cargas el " + Math.round(w.coef * 100) + "% de tu maximal. Cada semana sube el peso y bajan las repeticiones hasta el pico de la semana 7. Calienta subiendo de 5 en 5 kg." +
+        (semanaPico(p) ? " Si mueves limpia la del 95%, prueba el 100% y apunta tu marca nueva en Marcas." : "")};
     h += '<div class="banner"><b>' + w.reps + (w.reps === 1 ? ' rep' : ' reps') + '</b><span>por serie' +
       info("semfz") + '</span></div>';
   }
@@ -2426,7 +2407,6 @@ function vProgreso(){
       return '<i class="' + (k < p.f ? "past" : (k === p.f ? "now" : "")) + '"></i>';
     }).join("") + '</div></div></div>';
   h += vCal();
-  h += vPeso();
   h += '<div class="sect"><details class="fold cardf"><summary>Los ' + FASES.length + ' bloques del plan</summary>' +
     '<div class="in">' + vPlan() + '</div></details></div>';
   view.innerHTML = h;
@@ -2459,10 +2439,10 @@ function chispa(vals, w, h){
 
 function evoHTML(){
   var m = state.marcas || [];
-  var h = '<div class="sect"><div class="eyebrow">Evolución por ciclo</div><div class="card">';
+  var h = "";
   if(!m.length){
     return h + '<img class="vacio-img" src="img/vacio/marcas.webp" alt="" loading="lazy">' +
-      '<p class="expl" style="margin:0; text-align:center">Aún no hay marcas guardadas.</p></div></div>';
+      '<p class="expl" style="margin:0; text-align:center">Aún no hay marcas guardadas.</p>';
   }
   var alguno = false;
   LIFTS.forEach(function(l){
@@ -2487,7 +2467,6 @@ function evoHTML(){
     h += varias ? '</details>' : '</div>';
   });
   if(!alguno) h += '<p class="note" style="margin:0">Todavía no hay marcas guardadas.</p>';
-  h += '</div></div>';
   return h;
 }
 
@@ -2516,22 +2495,17 @@ function convHTML(pk, rp){
 function vRM(){
   var p = state.pos, f = fase(p.f);
   var h = "";
-  if(tocaTest(p) || semanaPico(p)){
-    h += avisos(p)
-      .replace(/<button class="act"[\s\S]*?<\/button>/g, "")
-      .replace(/<div class="flag info">[\s\S]*?<\/div><\/div>/g, "");
-  }
+  if(tocaTest(p)) h += avisos(p).replace(/<button class="act"[\s\S]*?<\/button>/g, "");
+  var hacer = state.ejemplo || tocaTest(p) || semanaPico(p), sube = 0, b = "";
 
-  h += '<div class="sect"><div class="eyebrow">Tus maximales' + info("maximal") + '</div><div class="card">' +
-    '<div class="rmgrid">' +
+  b += '<div class="rmgrid">' +
     '<span class="th">Ejercicio</span><span class="th n">Teórico' + info("teorico") + '</span><span class="th n">Tu marca</span>';
-  var hayTeo = false;
   LIFTS.forEach(function(l, i){
     var t = rmTeorico(l.k), act = state.rms[l.k] || 0, sp = i ? " sep" : "";
-    if(t) hayTeo = true;
-    h += '<div class="cel' + sp + ' rm-n">' + esc(l.n) +
+    if(t && t.kg > act) sube++;
+    b += '<div class="cel' + sp + ' rm-n">' + esc(l.n) +
       (act ? '<br><span class="chip veces">' + nf2(act / pesoCorp()) + ' veces tu peso</span>' : '') + '</div>';
-    h += '<div class="cel' + sp + ' rm-teo">' + (t
+    b += '<div class="cel' + sp + ' rm-teo">' + (t
       ? '<b>' + nf(t.kg) + '</b>' + (t.kg !== act
           ? '<button class="usar-teo" data-teo="' + l.k + '" data-kg="' + t.kg + '" ' +
             'title="Usar ' + nf(t.kg) + ' kg como maximal de ' + esc(l.n) + '">' +
@@ -2540,28 +2514,26 @@ function vRM(){
         '<small class="teo-de">de ' + (t.de.bw ? (t.de.kg ? "+" + nf(t.de.kg) + " kg" : "sin lastre") : nf(t.de.kg) + " kg") +
         ' x ' + t.de.reps + ', sobraban ' + t.de.rir + '</small>'
       : '<small>aún no</small>') + '</div>';
-    h += '<div class="cel' + sp + ' rm-in">' +
+    b += '<div class="cel' + sp + ' rm-in">' +
       '<input inputmode="decimal" data-rm="' + l.k + '" value="' +
       (state.rms[l.k] ? nf(state.rms[l.k]) : "") + '" aria-label="1RM de ' + esc(l.n) + '">' +
       '<span class="u">kg</span></div>';
   });
-  h += '</div>';
+  b += '</div>';
+  h += '<div class="sect plgs">' + plegado("rm", "Tus maximales" + info("maximal"),
+    sube ? '<span class="chip ok">' + sube + ' por subir</span>' : '', hacer, b);
 
-  h += '</div></div>';
-
-  h += '<div class="sect"><div class="eyebrow">Calculadora</div><div class="card">' +
+  h += plegado("calc", "Calculadora", "", false,
     '<div class="calc">' +
     '<label class="campo-s"><span>Levantaste</span><div class="inw"><input id="cp" inputmode="decimal" value="100"><span class="u">kg</span></div></label>' +
     '<label class="campo-s"><span>Repeticiones</span><div class="inw"><input id="cr" inputmode="numeric" value="8"></div></label>' +
-    '</div><div id="conv-out">' + convHTML(100, 8) + '</div></div></div>';
+    '</div><div id="conv-out">' + convHTML(100, 8) + '</div>');
 
-  h += evoHTML();
+  h += plegado("evo", "Evolución por ciclo", "", false, evoHTML());
 
   var pend = f.test && !state.tests[f.id];
   var rmSel = state.rms.sentadilla || 125;
-  h += '<div class="sect"><div class="eyebrow">El test</div>';
-  h += '<details class="fold cardf"' + (pend || tocaTest(p) ? " open" : "") + '><summary>Cómo buscar tu maximal</summary><div class="in">' +
-    guia([
+  h += plegado("como", "Cómo buscar tu maximal", "", pend || tocaTest(p), guia([
       ["Ve descansado", "Un ejercicio por día. Nunca sentadilla y peso muerto juntos."],
       ["Calienta con la tabla", "Te dice qué peso poner en cada serie."],
       ["Sube de uno en uno", "Del 90% en adelante, una repetición y 2 minutos de descanso."],
@@ -2569,38 +2541,35 @@ function vRM(){
       ["Para a tiempo", "Si se atasca a mitad, ese es tu tope de hoy."],
       ["Ponte seguro", "Pines del rack puestos. En banca sin ayuda, sin cierres."],
       ["Apúntala arriba", "Los pesos del plan se recalculan solos."]
-    ]) + '<p class="expl">Tres veces al año, cuando el plan lo pida. Más a menudo cansa y no dice nada nuevo.</p>' +
-    '</div></details>';
-  h += '<details class="fold cardf" style="margin-top:8px"' + (pend ? " open" : "") + '><summary>Series del test</summary><div class="in">' +
-    '<p class="expl" style="margin:0 0 6px">Sobre ' + nf(redondea(rmSel)) + ' kg en sentadilla. Antes, 10 minutos de cardio suave.</p>' +
+    ]) + '<p class="expl">Tres veces al año, cuando el plan lo pida. Más a menudo cansa y no dice nada nuevo.</p>');
+  b = '<p class="expl" style="margin:0 0 6px">Sobre ' + nf(redondea(rmSel)) + ' kg en sentadilla. Antes, 10 minutos de cardio suave.</p>' +
     '<div class="scroll"><table><thead><tr><th>Serie</th><th class="n">Peso</th><th class="n">%</th>' +
     '<th class="n">Pausa</th></tr></thead><tbody>';
   [[6,0.50,"30 s"],[4,0.65,"45 s"],[2,0.80,"1:00"],[1,0.90,"1:30"],[1,0.93,"1:45"],[1,0.97,"2:00"],[1,1.00,""]]
     .forEach(function(r){
-      h += '<tr><td>' + r[0] + ' rep' + (r[0] > 1 ? "s" : "") + '</td><td class="n">' +
+      b += '<tr><td>' + r[0] + ' rep' + (r[0] > 1 ? "s" : "") + '</td><td class="n">' +
         nf(redondea(rmSel * r[1])) + ' kg</td><td class="n">' + Math.round(r[1] * 100) + '%</td>' +
         '<td class="n">' + r[2] + '</td></tr>';
     });
-  h += '</tbody></table></div></div></details>';
+  b += '</tbody></table></div>';
+  h += plegado("series", "Series del test", "", pend, b);
   if(pend){
     h += '<button class="btn primary" style="margin-top:10px" id="test-ok">Test hecho, seguir con el plan</button>';
   }
-  h += '</div>';
-
-  h += '<div class="sect"><details class="fold cardf"><summary>Pesos del bloque de fuerza</summary><div class="in scroll">' +
-    '<table><thead><tr><th>Sem</th><th class="n">Coef</th>';
+  b = '<div class="scroll"><table><thead><tr><th>Sem</th><th class="n">Coef</th>';
   var CORTO = {sentadilla:"Sentad.", banca:"Banca", muerto:"Muerto", militar:"Militar"};
-  ["sentadilla","banca","muerto","militar"].forEach(function(k){ h += '<th class="n">' + esc(CORTO[k]) + '</th>'; });
-  h += '</tr></thead><tbody>';
+  ["sentadilla","banca","muerto","militar"].forEach(function(k){ b += '<th class="n">' + esc(CORTO[k]) + '</th>'; });
+  b += '</tr></thead><tbody>';
   FUERZA_SEM.forEach(function(w, i){
-    h += '<tr><td>' + (i + 1) + ' <small style="color:var(--ink-3)">' + w.reps + ' rep' +
+    b += '<tr><td>' + (i + 1) + ' <small style="color:var(--ink-3)">' + w.reps + ' rep' +
       (w.reps > 1 ? "s" : "") + '</small></td><td class="n">' + nf2(w.coef) + '</td>';
     ["sentadilla","banca","muerto","militar"].forEach(function(k){
-      h += '<td class="n">' + (state.rms[k] ? nf(redondea(state.rms[k] * w.coef)) : "sin marca") + '</td>';
+      b += '<td class="n">' + (state.rms[k] ? nf(redondea(state.rms[k] * w.coef)) : "sin marca") + '</td>';
     });
-    h += '</tr>';
+    b += '</tr>';
   });
-  h += '</tbody></table></div></details></div>';
+  b += '</tbody></table></div>';
+  h += plegado("fuerza", "Pesos del bloque de fuerza", "", false, b) + '</div>';
   view.innerHTML = h;
 }
 
@@ -2818,8 +2787,6 @@ function vCal(){
 var GLOSARIO = {
   puntos:    {t:"Puntuación de la comunidad",
               d:"Empieza en 0 y no tiene techo: la constancia cuenta un 60 % y la fuerza un 40 %. Fuerza: la suma de tus maximales teóricos de los seis básicos, sacados de tus series de los últimos 90 días, dividida entre tu peso corporal; 12 veces tu peso son 100 y por encima sigue subiendo. Constancia: los entrenos que has hecho en las últimas 8 semanas frente a los que tocaban, y tu racha; con 12 semanas seguidas llegas a 100 y cada semana más suma 2. Si fallas una semana sin escudo, la racha vuelve a 0. La llama cambia de color según subes: naranja, roja desde 70, azul desde 105 y violeta desde 185."},
-  pico:      {t:"Semana pico",
-              d:"La última del bloque de fuerza. Si mueves limpia la del 95%, prueba el 100% y apunta tu marca nueva."},
   clasif:    {t:"Clasificación",
               d:"Va en porcentaje: el 100 % es Inmortal, el rango más alto, que son 250 puntos. Con 125 puntos sales con un 50 %."},
   compartir: {t:"Compartir",
@@ -3257,7 +3224,7 @@ function nombreLogro(id){
   return l ? l.n : id;
 }
 /* ============================ PESO CORPORAL ============================
-   16 dic 2026 (Marcos): apuntar el peso y ver cómo evoluciona, en Progreso.
+   16 dic 2026 (Marcos): apuntar el peso y ver cómo evoluciona. Desde el 24 dic vive en Comida.
    Se guarda en tu estado (state.pesoLog, vale sin cuenta) y, con cuenta, en la
    tabla peso_corporal, la misma que usa Comida y donde entran WHOOP y Apple.
    La gráfica junta las dos fuentes; si un día hay dos, manda la de la nube. */
@@ -3267,7 +3234,7 @@ function cargaPesos(forzar){
   if(!forzar && Date.now() - pesoPide < 60000) return;
   pesoPide = Date.now();
   nube.from("peso_corporal").select("fecha,kg").order("fecha", {ascending:true}).limit(1000)
-    .then(function(r){ if(!r.error){ pesoNube = r.data || []; if(tab === "prog") render(); } })["catch"](function(){});
+    .then(function(r){ if(!r.error){ pesoNube = r.data || []; if(tab === "com") render(); } })["catch"](function(){});
 }
 function serieDePeso(){
   var m = {};
@@ -3281,6 +3248,7 @@ function apuntaPeso(kg){
   state.pesoLog.push({f:f, kg:kg});
   if(state.pesoLog.length > 800) state.pesoLog = state.pesoLog.slice(-800);
   state.peso = kg;
+  nut.pesos = nut.pesos.filter(function(x){ return x.fecha !== f; }).concat([{fecha:f, kg:kg, fuente:"manual"}]);
   if(pesoNube) pesoNube = pesoNube.filter(function(x){ return x.fecha !== f; }).concat([{fecha:f, kg:kg}]);
   save();
   if(nube && sesionNube && aprobado()){
@@ -3314,7 +3282,8 @@ function graficaPeso(v){
 function vPeso(){
   cargaPesos();
   var v = serieDePeso(), u = v.length ? v[v.length - 1] : null, hoyF = iso();
-  var h = '<div class="sect"><div class="eyebrow">Tu peso' + info("pesoc") + '</div><div class="card">' +
+  var h = '<div class="sect"><details class="fold cardf" data-ab="peso"' + (socAb.peso ? ' open' : '') + '><summary><span>Tu peso' + info("pesoc") + '</span>' +
+    '<span class="chip">' + nf(u ? u.kg : pesoCorp()) + ' kg</span></summary><div class="in">' +
     '<div class="wfield" style="margin-top:0"><label for="p-peso">Peso de hoy</label><input id="p-peso" inputmode="decimal" placeholder="' +
     nf(u ? u.kg : pesoCorp()) + '" value="' + (u && u.f === hoyF ? nf(u.kg) : "") + '"><span>kg</span></div>';
   if(v.length >= 2){
@@ -3326,7 +3295,7 @@ function vPeso(){
       (ant ? '<span class="chip">Último mes ' + dif(ant) + '</span>' : '') + '</div>' +
       graficaPeso(v.length > 365 ? v.slice(-365) : v);
   }
-  return h + '</div></div>';
+  return h + '</div></details></div>';
 }
 
 /* ---- tu puntuación y tu rango, lo primero de Comunidad (16 dic 2026; pestaña propia desde el 24 dic) ----
@@ -3516,8 +3485,15 @@ function vRango(){
   return h + '</div></div>';
 }
 
-/* qué desplegables (Comunidad y las cajitas de Comida) están abiertos, para que no se cierren al repintar */
-var socAb = {rangos:0, muro:0, perfil:0, cajas:0};
+/* qué desplegables (Comunidad, Comida y Marcas) están abiertos, para que no se cierren al repintar */
+var socAb = {rangos:0, muro:0, perfil:0, cajas:0, peso:0};
+/* un bloque plegado de Marcas. Recuerda si lo dejaste abierto; `abre` es cómo
+   sale la primera vez: solo abierto cuando hay algo que hacer ahí */
+function plegado(k, t, chip, abre, cuerpo){
+  var on = socAb[k] === undefined ? abre : socAb[k];
+  return '<details class="fold cardf plg" data-ab="' + k + '"' + (on ? ' open' : '') + '><summary><span>' + t + '</span>' + (chip || '') +
+    '</summary><div class="in">' + cuerpo + '</div></details>';
+}
 function filaMuro(m){
   var fe = new Date(m.fecha).toLocaleDateString("es-ES", {day:"numeric", month:"short"});
   return '<div class="rm">' + logroImg(m.logro, "logro-img com-li") +
@@ -4114,8 +4090,7 @@ function nutHTML(){
     h += '<details class="fold cardf" style="margin-top:10px"><summary>Qué hacer<span class="chip" style="margin-left:6px">' + a.rec.length + '</span></summary>' +
       '<div class="in"><ul class="nrec">' + a.rec.map(function(r){ return '<li>' + r + '</li>'; }).join("") + '</ul></div></details>';
   }
-  h += '</div><div class="sect">' + nAjustesHTML() + '</div>';
-  return h;
+  return h + '</div>';
 }
 
 /* calendario del mes: cada día con comidas lleva su balance y el color del semáforo */
@@ -4224,11 +4199,6 @@ function nDiaHTML(){
   });
   h += '</div></div></details><input type="file" id="n-file" accept="image/*" capture="environment" hidden>';
 
-  if(hoy){
-    var ult = nut.pesos.length ? nut.pesos[nut.pesos.length - 1] : null;
-    h += '<div class="npeso"><label for="n-peso">Peso de hoy</label><input id="n-peso" inputmode="decimal" placeholder="' +
-      (ult ? nf(+ult.kg) : nf(pesoCorp())) + '" value="' + (ult && ult.fecha === nHoy() ? nf(+ult.kg) : "") + '"><span>kg</span></div>';
-  }
   return h + '</div>';
 }
 
@@ -4613,17 +4583,6 @@ document.addEventListener("change", function(ev){
     t.value = "";
     return;
   }
-  if(t.id === "n-peso"){
-    var kg = parseFloat(String(t.value).replace(",", "."));
-    if(!(kg >= 25 && kg <= 300)) return;
-    kg = Math.round(kg * 10) / 10;
-    nube.from("peso_corporal").upsert({user_id:sesionNube.user.id, fecha:nHoy(), kg:kg, fuente:"manual"}, {onConflict:"user_id,fecha"})
-      .then(function(){
-        nut.pesos = nut.pesos.filter(function(x){ return x.fecha !== nHoy(); }).concat([{fecha:nHoy(), kg:kg, fuente:"manual"}]);
-        state.peso = kg; save(); nPinta();
-      });
-    return;
-  }
   if(t.dataset && t.dataset.ncfg){
     state.nutri = state.nutri || {};
     var v = t.value.trim();
@@ -4668,7 +4627,8 @@ function vCom(){
   var h = '<div class="sect"><div class="seg">' + [["dia", "Comidas"], ["sup", "Suplementos"], ["guia", "Guía"]].map(function(o){
     return '<button data-n="vista" data-v="' + o[0] + '" aria-pressed="' + (v === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
   }).join("") + '</div></div>';
-  h += v === "sup" ? supHTML(kg) : v === "guia" ? guiaComHTML(kg) : nutHTML();
+  h += v === "sup" ? supHTML(kg) : v === "guia" ? guiaComHTML(kg) : nutHTML() + vPeso() +
+    (nube && sesionNube && aprobado() && nut.cargado && !nut.falta ? '<div class="sect">' + nAjustesHTML() + '</div>' : '');
   view.innerHTML = h;
 }
 
